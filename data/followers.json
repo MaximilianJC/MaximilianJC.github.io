@@ -1,23 +1,23 @@
 {
   "youtube": 160,
-  "instagram": 11747,
-  "tiktok": 7974,
+  "instagram": 11793,
+  "tiktok": 7977,
   "platforms": {
     "youtube": {
-      "checkedAt": "2026-12-03T21:58:57.006Z",
+      "checkedAt": "2026-12-04T11:26:17.277Z",
       "status": "ok",
-      "lastSuccessAt": "2026-12-03T21:58:57.006Z"
+      "lastSuccessAt": "2026-12-04T11:26:17.277Z"
     },
     "tiktok": {
-      "checkedAt": "2026-12-03T21:58:57.006Z",
+      "checkedAt": "2026-12-04T11:26:17.277Z",
       "status": "ok",
-      "lastSuccessAt": "2026-12-03T21:58:57.006Z"
+      "lastSuccessAt": "2026-12-04T11:26:17.277Z"
     },
     "instagram": {
-      "checkedAt": "2026-12-03T21:58:57.006Z",
+      "checkedAt": "2026-12-04T11:26:17.277Z",
       "status": "ok",
-      "lastSuccessAt": "2026-12-03T21:58:57.006Z"
+      "lastSuccessAt": "2026-12-04T11:26:17.277Z"
     }
   },
-  "checkedAt": "2026-12-03T21:58:57.006Z"
+  "checkedAt": "2026-12-04T11:26:17.277Z"
 }
