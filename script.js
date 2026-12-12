@@ -10,7 +10,7 @@ if (document.getElementById('splash') && !location.hash && !reduceMotion &&
   const splashLine = document.getElementById("splash-line");
   const WORD_STAGGER = 45;
   const WORD_TRANSITION = 750;
-  const HOLD_AFTER_LAST_WORD = 2200;
+  const HOLD_AFTER_LAST_WORD = 4300;
 
   function splitWords(el) {
     let wordIndex = 0;
@@ -87,7 +87,13 @@ if (document.getElementById('splash') && !location.hash && !reduceMotion &&
   addEventListener("wheel", dismissSplash, { once: true, passive: true });
   // Let a tap finish on the splash. Removing it on touchstart would
   // send the subsequent click to the project underneath.
-  splash.addEventListener("touchmove", dismissSplash, { once: true, passive: true });
+  let startY;
+  splash.addEventListener("touchstart", e => {
+    startY = e.touches[0].clientY;
+  }, { passive: true });
+  splash.addEventListener("touchmove", e => {
+    if (e.touches.length === 1 && startY - e.touches[0].clientY > 55) dismissSplash();
+  }, { passive: true });
 }
 
 // ---- Age, straight from the birthday so it never goes stale ----
@@ -101,6 +107,17 @@ if (!hadBirthday) age--;
 const ageStat = document.getElementById("age-stat");
 if (ageStat) ageStat.textContent = age;
 
+const audienceToggle = document.getElementById("audience-toggle");
+if (audienceToggle) {
+  audienceToggle.hidden = false;
+  audienceToggle.addEventListener("click", () => {
+    const expanded = audienceToggle.getAttribute("aria-expanded") !== "true";
+    audienceToggle.setAttribute("aria-expanded", String(expanded));
+    document.querySelector(".overview").classList.toggle("show-counts", expanded);
+    if (expanded) document.getElementById("reach-updated").scrollIntoView({ block: "nearest" });
+  });
+}
+
 // ---- Reach ledger ----
 // Numbers count up from zero the first time the section comes into view, with
 // the bars growing alongside. Hovering a row interrupts the count and shows
@@ -112,7 +129,8 @@ if (reachGrid) {
   const updatedEl = document.getElementById("reach-updated");
   const ledgerRows = [...document.querySelectorAll(".ledger-row")];
   const fmt = n => n.toLocaleString("en-US");
-  const quiet = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hover = matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1025px)");
+  const quiet = !hover.matches || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const COUNT_DURATION = 1400;
 
   // One token per element: starting a new count or setting a value directly
@@ -139,7 +157,7 @@ if (reachGrid) {
   }
 
   let reachData = null;
-  let reachInView = false;
+  let reachInView = quiet;
   let reachCounted = false;
 
   function runCount() {
@@ -153,12 +171,12 @@ if (reachGrid) {
     });
   }
 
-  new IntersectionObserver((entries, observer) => {
+  if (!quiet) new IntersectionObserver((entries, observer) => {
     if (!entries.some(e => e.isIntersecting)) return;
     reachInView = true;
     observer.disconnect();
     runCount();
-  }, { threshold: 0.35 }).observe(reachGrid);
+  }, { threshold: 0.35 }).observe(totalEl);
 
   fetch("data/followers.json", { cache: "no-cache" })
     .then(r => {
@@ -172,6 +190,7 @@ if (reachGrid) {
 
       ledgerRows.forEach((row, i) => {
         const focus = () => {
+          if (!hover.matches) return;
           reachGrid.classList.add("focused");
           row.classList.add("on");
           setNumber(totalEl, counts[i]);

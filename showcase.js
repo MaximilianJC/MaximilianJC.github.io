@@ -4,7 +4,7 @@ import { chessPieces, createChessSet } from './chess-render.mjs?v=4';
 import { piecePose, floatOffset } from './chess-motion.mjs?v=motion-3';
 import { robotPose } from './robot-motion.mjs?v=motion-3';
 import { legPose } from './leg-motion.mjs';
-import { orbit } from './project-orbit.mjs';
+import { orbit } from './project-orbit.mjs?v=8';
 
 const PI = Math.PI;
 const finish = (color, roughness = .42, metalness = .18) =>
@@ -396,11 +396,10 @@ function start() {
       const [x,y,w,h] = box;
       if (w<1 || h<1) continue;
       const carousel = card && orbit?.enabled;
-      const arc = carousel && orbit.poses.get(card);
-      if (carousel && (!arc || arc.scale < .01)) continue;
+      if (carousel && card !== orbit.current) continue;
       const hover = !carousel && !paused && card?.matches(':hover, :focus-visible');
       slot.zoom += ((hover ? 1.055 : 1)-slot.zoom) * (1-Math.exp(-dt*7));
-      view.fit(w/h, arc ? arc.scale : slot.zoom, arc ? arc.yaw : 0);
+      view.fit(w/h, carousel ? 1 : slot.zoom, carousel ? orbit.yaw : 0);
       const pose = view.update(seconds);
       if (scrub && pose && (lastOutput<0 || paused || now-lastOutput>65)) {
         const progress = seconds/2.65 % 1;
@@ -409,7 +408,7 @@ function start() {
         output.value = 'Hip ' + pose.hip.toFixed(1) + '° / Knee ' + pose.knee.toFixed(1) + '°';
         lastOutput = now;
       }
-      renderer.setViewport(arc ? x+arc.x*w : x, arc ? y-arc.y*h : y, w, h);
+      renderer.setViewport(x,y,w,h);
       renderer.setScissor(x,y,w,h);
       renderer.render(view.scene, view.camera);
       running = true;
@@ -430,6 +429,35 @@ function start() {
   setHost();
   if (orbit) {
     orbit.changed = schedule;
+    // Freeze just the outgoing frame for the dissolve. Never keep two
+    // animated scenes running on a phone or read pixels on every drag.
+    const still = document.createElement('canvas');
+    still.className = 'renderer outgoing';
+    still.setAttribute('aria-hidden', 'true');
+    let fade;
+    orbit.beforeChange = () => {
+      if (host !== main || lost || canvas.hidden || !canvas.animate) return;
+      const slot = entries.find(entry => entry.card === orbit.current);
+      if (!slot?.view || !slot.box) return;
+      const context = still.getContext('2d');
+      if (!context) return;
+      const [x,y,w,h] = slot.box;
+      renderer.setScissor(x,y,w,h);
+      renderer.setViewport(x,y,w,h);
+      renderer.clear();
+      renderer.render(slot.view.scene, slot.view.camera);
+      still.width = canvas.width;
+      still.height = canvas.height;
+      context.drawImage(canvas, 0, 0);
+      fade?.cancel();
+      main.append(still);
+      fade = still.animate([{ opacity: 1 }, { opacity: 0 }], 240);
+      fade.onfinish = () => {
+        still.remove();
+        still.width = still.height = 0;
+      };
+      canvas.animate([{ opacity: 0 }, { opacity: 1 }], 240);
+    };
     main.addEventListener('orbitlayout', resize);
   }
   let resume;

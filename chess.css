@@ -135,15 +135,23 @@ html.chess-piece-hover .cursor-box { opacity: 1; transform: none; }
     padding-top: clamp(16px, 3svh, 30px);
     row-gap: 8px;
   }
-  .chess-kicker { font-size: 10px; margin-bottom: 10px; }
+  .chess-study { border-top: 0; }
+  .chess-canvas, .is-ready .chess-poster { transition: none; }
+  .chess-kicker { display: none; }
   .chess-heading h1 { font-size: clamp(21px, 6vw, 36px); }
-  .chess-deck { font-size: clamp(14px, 3.8vw, 17px); max-width: 48ch; line-height: 1.45; }
+  .chess-deck { font-size: clamp(15px, 4vw, 18px); max-width: 48ch; line-height: 1.45; }
   .chess-viewport { grid-area: 2 / 1; margin: 0 calc(-1 * var(--pad)); }
   .chess-caption { grid-area: 3 / 1; text-align: center; padding-bottom: 8px; }
   .chess-caption-number, .chess-caption-title { display: none; }
-  .chess-caption-detail { margin: 0; font-size: clamp(11px, 3vw, 14px); }
-  .chess-footer { grid-area: 4 / 1; height: 54px; font-size: clamp(10px, 2.8vw, 12px); letter-spacing: 0; }
-  .chess-materials { margin-top: 12px; }
+  .chess-caption-detail { margin: 0; font-size: clamp(13px, 3.3vw, 15px); }
+  .chess-footer { grid-area: 4 / 1; height: 54px; font: 500 clamp(13px, 3.6vw, 16px) var(--text); letter-spacing: 0; }
+  .chess-materials { margin-top: 5px; gap: 24px; border: 0; background: none; }
+  .chess-materials button { padding: 0; font: 400 14px var(--text); letter-spacing: 0; }
+  .chess-materials button + button { border-left: none; }
+  .chess-materials button[aria-pressed="true"], .chess-materials button:hover { background: none; }
+  .chess-swatch { border-radius: 50%; }
+  .chess-page .log h2 { font-size: clamp(18px, 5vw, 28px); }
+  .chess-page .log-entry p { font-size: 16px; }
 }
 @media (max-height: 560px) and (orientation: landscape) and (min-width: 530px) {
   .chess-stage { height: auto; grid-template-columns: 41% 1fr; grid-template-rows: auto auto 50px; padding: 16px var(--pad) 0; }
