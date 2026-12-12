@@ -4,6 +4,7 @@ import { chessPieces, createChessSet } from './chess-render.mjs?v=4';
 import { piecePose, floatOffset } from './chess-motion.mjs?v=motion-3';
 import { robotPose } from './robot-motion.mjs?v=motion-3';
 import { legPose } from './leg-motion.mjs';
+import { orbit } from './project-orbit.mjs';
 
 const PI = Math.PI;
 const finish = (color, roughness = .42, metalness = .18) =>
@@ -37,8 +38,12 @@ async function packed(name) {
 function stage(height, width, eye, target = [0,0,0]) {
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, .01, 2000);
+  const centre = new T.Vector3(...target);
+  const offset = new T.Vector3(...eye).sub(centre);
+  // The key light sizes its shadow camera from this distance before first draw.
   camera.position.set(...eye);
-  camera.lookAt(...target);
+  camera.lookAt(centre);
+  let lastYaw = 0;
   const key = new T.DirectionalLight(0xfff3e4, 3.15);
   key.position.set(-4, 7, 5);
   const rim = new T.DirectionalLight(0xe4eeff, 3.6);
@@ -46,7 +51,12 @@ function stage(height, width, eye, target = [0,0,0]) {
   const soft = new T.DirectionalLight(0xffe6d4, .58);
   soft.position.set(4, -1, 4);
   scene.add(key, rim, soft, new T.HemisphereLight(0xe6ecff, 0x837767, .94));
-  function fit(aspect, zoom) {
+  function fit(aspect, zoom, yaw = 0) {
+    if (yaw !== lastYaw) {
+      camera.position.copy(offset).applyAxisAngle(camera.up, yaw).add(centre);
+      camera.lookAt(centre);
+      lastYaw = yaw;
+    }
     const h = Math.max(height, width / aspect) / zoom / 2;
     Object.assign(camera, { left: -h*aspect, right: h*aspect, top: h, bottom: -h });
     camera.updateProjectionMatrix();
@@ -306,9 +316,8 @@ function start() {
   const main = document.querySelector('.projects, .demo, .research');
   const wave = document.querySelector('.splash .wave');
   const playingIntro = () => document.body.classList.contains('splash-active');
-  const button = document.querySelector('.motion');
-  const scrub = document.querySelector('.scrub');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const scrub = document.querySelector('.scrub');
   const entries = Array.from(document.querySelectorAll('[data-model]'), element => ({
     element, name: element.dataset.model, card: element.closest('.project'), zoom: 1,
   }));
@@ -362,15 +371,6 @@ function start() {
   }
   const input = scrub?.querySelector('input');
   const output = scrub?.querySelector('output');
-  function setPaused(stop) {
-    paused = stop;
-    last = 0;
-    document.body.classList.toggle('still', paused);
-    button.classList.toggle('stopped', paused);
-    button.title = (paused ? 'Play' : 'Pause') + ' animation';
-    button.setAttribute('aria-label', button.title);
-    schedule();
-  }
   function render(now) {
     raf = 0;
     if (sizing) measure();
@@ -395,9 +395,12 @@ function start() {
       if (!view || !box || !host.contains(element)) continue;
       const [x,y,w,h] = box;
       if (w<1 || h<1) continue;
-      const hover = !paused && card?.matches(':hover, :focus-visible');
+      const carousel = card && orbit?.enabled;
+      const arc = carousel && orbit.poses.get(card);
+      if (carousel && (!arc || arc.scale < .01)) continue;
+      const hover = !carousel && !paused && card?.matches(':hover, :focus-visible');
       slot.zoom += ((hover ? 1.055 : 1)-slot.zoom) * (1-Math.exp(-dt*7));
-      view.fit(w/h, slot.zoom);
+      view.fit(w/h, arc ? arc.scale : slot.zoom, arc ? arc.yaw : 0);
       const pose = view.update(seconds);
       if (scrub && pose && (lastOutput<0 || paused || now-lastOutput>65)) {
         const progress = seconds/2.65 % 1;
@@ -406,7 +409,7 @@ function start() {
         output.value = 'Hip ' + pose.hip.toFixed(1) + '° / Knee ' + pose.knee.toFixed(1) + '°';
         lastOutput = now;
       }
-      renderer.setViewport(x,y,w,h);
+      renderer.setViewport(arc ? x+arc.x*w : x, arc ? y-arc.y*h : y, w, h);
       renderer.setScissor(x,y,w,h);
       renderer.render(view.scene, view.camera);
       running = true;
@@ -425,12 +428,26 @@ function start() {
     if (running && !paused) schedule();
   }
   setHost();
-  setPaused(paused);
-  button.addEventListener('click', () => setPaused(!paused));
-  motion.addEventListener('change', () => setPaused(motion.matches));
+  if (orbit) {
+    orbit.changed = schedule;
+    main.addEventListener('orbitlayout', resize);
+  }
+  let resume;
+  function followPreference() {
+    paused = motion.matches;
+    last = 0;
+    schedule();
+  }
+  motion.addEventListener('change', followPreference);
   input?.addEventListener('input', () => {
+    clearTimeout(resume);
     seconds = Number(input.value) * 2.65 / 1000;
-    setPaused(true);
+    paused = true;
+    schedule();
+  });
+  input?.addEventListener('change', () => {
+    clearTimeout(resume);
+    resume = setTimeout(followPreference, 1800);
   });
   // Keep the arm moving while the intro fades. The cards already have
   // rendered posters underneath, so the canvas can move after the fade.
@@ -457,13 +474,11 @@ function start() {
     cancelAnimationFrame(raf);
     raf = 0;
     for (const { element } of entries) element.classList.remove('live');
-    button.hidden = true;
     if (scrub) scrub.hidden = true;
   });
   canvas.addEventListener('webglcontextrestored', () => {
     lost = false;
     warming = host === wave;
-    button.hidden = false;
     if (scrub) scrub.hidden = false;
     resize();
   });
@@ -480,7 +495,6 @@ function start() {
       if (slot.name === 'wave' && host === main) return;
       illuminate(view, environment);
       slot.view = view;
-      if (slot.name !== 'wave') button.hidden = false;
       if (scrub) scrub.hidden = false;
       resize();
     }).catch(error => console.warn('Static preview for ' + slot.name, error));

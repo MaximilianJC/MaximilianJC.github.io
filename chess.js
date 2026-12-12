@@ -1,18 +1,14 @@
-import { PIECES, piecePose, floatOffset, orbitPresence, ease, clamp, followScroll } from './chess-motion.mjs?v=motion-3';
+import { PIECES, piecePose, floatOffset, orbitPresence, ease } from './chess-motion.mjs?v=motion-3';
 import { PALETTES, paletteFromSearch, paletteURL } from './chess-palettes.mjs?v=studio-1';
 import { chessPieces, createChessSet, pixelRatioFor, frameDelta } from './chess-render.mjs?v=4';
 
 const section = document.querySelector('.chess-study');
-const stage = section.querySelector('.chess-stage');
 const viewport = section.querySelector('.chess-viewport');
 const mount = section.querySelector('.chess-canvas');
 const labelLayer = section.querySelector('.chess-labels');
-const progressBar = section.querySelector('.chess-progress i');
 const captionNumber = section.querySelector('.chess-caption-number');
 const captionTitle = section.querySelector('.chess-caption-title');
 const captionDetail = section.querySelector('.chess-caption-detail');
-const hint = section.querySelector('.chess-scroll-hint');
-const status = section.querySelector('.chess-status');
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const paletteButtons = [...section.querySelectorAll('[data-palette]')];
 let selectedPalette = paletteFromSearch(location.search);
@@ -32,9 +28,6 @@ function selectPalette(key, updateURL = true) {
 paletteButtons.forEach(button => button.addEventListener('click', () => selectPalette(button.dataset.palette)));
 addEventListener('popstate', () => selectPalette(paletteFromSearch(location.search), false));
 selectPalette(selectedPalette, false);
-// Reserve the scroll track before loading 3D assets to prevent scroll anchoring jumps.
-section.classList.add('is-enhanced');
-section.classList.toggle('is-still', motionPreference.matches);
 let started = false;
 
 const captions = [
@@ -44,10 +37,7 @@ const captions = [
 ];
 
 function fallback() {
-  section.classList.remove('is-ready', 'is-enhanced');
-  section.classList.add('is-still');
-  hint.textContent = 'The original chess set';
-  status.textContent = '';
+  section.classList.remove('is-ready');
   captionNumber.textContent = 'THE PHYSICAL PIECES';
   captionTitle.textContent = captions[0][1];
   captionDetail.textContent = captions[0][2];
@@ -58,7 +48,6 @@ function fallback() {
 async function init() {
   if (started) return;
   started = true;
-  status.textContent = 'Loading the scene…';
   let renderer;
   try {
     const [THREE, { createRobot }] = await Promise.all([
@@ -202,15 +191,15 @@ async function init() {
       section.classList.add('has-robot');
     }
 
-    let raf = 0, active = false, current = 0, velocity = 0, target = 0, lastTime = 0, caption = -1;
+    let raf = 0, active = false, current = 0, lastTime = 0, caption = -1;
     let lastShadowAt = -Infinity, frameCost = 16, frameSamples = 0, quality = 1;
-    let lastQualityAt = 0, goodFrames = 0, warming = true, laidOut = false;
+    let lastQualityAt = 0, goodFrames = 0, warming = true;
     let lastPose = -1, cameraDirty = true, lastPickAt = 0, pointerDirty = false;
     let lastPaletteMix = -1, lastLabelsOpacity = -1;
     const poses = PIECES.map((_, i) => piecePose(i, 0));
-    let start = 0, travel = 1, width = 1, height = 1;
+    let width = 1, height = 1;
     let stopped = false;
-    let floatClock = 0, idleBlend = 0, lastScrollAt = performance.now();
+    let floatClock = 0;
     let pointerInside = false, hovered = -1;
     let pointerX = 0, pointerY = 0, viewportRect;
     let covered = document.body.classList.contains('modal-open');
@@ -255,16 +244,13 @@ async function init() {
     viewport.addEventListener('pointerleave', clearPointer);
     addEventListener('blur', clearPointer);
 
-    function readProgress() {
-      target = motionPreference.matches ? 0 : clamp((scrollY - start) / travel);
-    }
     function requestFrame() {
       if (!raf && active && !document.hidden && !stopped && !covered && !warming) raf = requestAnimationFrame(frame);
     }
     function resize() {
       const nextWidth = viewport.clientWidth, nextHeight = viewport.clientHeight;
       viewportRect = viewport.getBoundingClientRect();
-      if (nextWidth !== width || nextHeight !== height || !laidOut) {
+      if (nextWidth !== width || nextHeight !== height || cameraDirty) {
         width = nextWidth; height = nextHeight;
         renderer.setPixelRatio(pixelRatioFor(width, height, devicePixelRatio, quality));
         renderer.setSize(width, height);
@@ -274,13 +260,6 @@ async function init() {
         cameraDirty = true;
         renderer.shadowMap.needsUpdate = true;
       }
-      const strip = parseFloat(getComputedStyle(stage).top) || 0;
-      start = section.getBoundingClientRect().top + scrollY - strip;
-      travel = Math.max(1, section.offsetHeight - stage.offsetHeight);
-      readProgress();
-      // Mobile browser chrome generates resize events during a scroll gesture.
-      // Keep the spring's position/velocity instead of snapping to its target.
-      if (!laidOut) { current = target; velocity = 0; laidOut = true; }
       requestFrame();
     }
     function draw(p, dt = 0, time = performance.now(), render = true) {
@@ -315,22 +294,18 @@ async function init() {
       quietCharcoal.color.copy(blackColour).lerp(blackDim, flight * 0.6);
       const labelsOpacity = ease(0.28, 0.37, p) * (1 - ease(0.77, 0.84, p));
       const orbit = motionPreference.matches ? 0 : orbitPresence(p);
-      const settled = Math.abs(target - current) < 0.001;
-      const idleTarget = settled ? ease(160, 850, time - lastScrollAt) : 0;
-      idleBlend += (idleTarget - idleBlend) * (1 - Math.exp(-dt / 180));
-      if (!orbit) idleBlend = 0;
       if (orbit) floatClock += dt / 1000;
       heroes.forEach((mesh, i) => {
         if (poseChanged) Object.assign(poses[i], piecePose(i, p));
         const pose = poses[i];
-        mesh.position.set(pose.x, pose.y + floatOffset(i, floatClock, p, idleBlend), pose.z);
+        mesh.position.set(pose.x, pose.y + floatOffset(i, floatClock, p, 1), pose.z);
         mesh.rotation.y = pose.rotation;
       });
       robot?.update(p, paletteMix);
 
       // Pick the real STL surface. Empty space between pieces does not activate a hover.
       let picked = hovered;
-      if (pointerInside && orbit > 0.9 && settled) {
+      if (pointerInside && orbit > 0.9) {
         if (pointerDirty || poseChanged || time - lastPickAt > 100) {
           pointer.set((pointerX - viewportRect.left) / width * 2 - 1, -(pointerY - viewportRect.top) / height * 2 + 1);
           heroes.forEach(mesh => mesh.updateWorldMatrix(true, false));
@@ -362,9 +337,6 @@ async function init() {
         caption = nextCaption;
         [captionNumber.textContent, captionTitle.textContent, captionDetail.textContent] = captions[caption];
       }
-      if (poseChanged) progressBar.style.transform = `scaleX(${p})`;
-      // Millimetre-scale idle float does not need a fresh shadow map every frame.
-      // Scroll and hover transitions retain fully synchronized shadows.
       if (poseChanged || hoverLevels.some(level => level > 0) || time - lastShadowAt > 120) {
         renderer.shadowMap.needsUpdate = true;
         lastShadowAt = time;
@@ -395,46 +367,37 @@ async function init() {
         if (frameSamples >= 90) frameSamples = 0;
       }
       lastTime = time;
-      if (current !== target || velocity) {
-        const next = followScroll(current, velocity, target, dt);
-        current = next.position;
-        velocity = next.velocity;
-      }
+      // Run one pass while the board is visible. Navigation never depends on it.
+      if (!motionPreference.matches) current = Math.min(1, current + dt / 13500);
       draw(current, dt, time);
-      if (current !== target || paletteMix !== (selectedPalette === 'original' ? 1 : 0) || (!motionPreference.matches && orbitPresence(current) > 0) || hoverLevels.some(level => level > 0)) requestFrame();
-    }
-    function onScroll() {
-      lastScrollAt = performance.now();
-      viewportRect = viewport.getBoundingClientRect();
-      readProgress();
-      requestFrame();
+      if ((!motionPreference.matches && current < 1) ||
+          paletteMix !== (selectedPalette === 'original' ? 1 : 0)) requestFrame();
     }
     function setMotion() {
-      section.classList.toggle('is-still', motionPreference.matches);
-      hint.textContent = motionPreference.matches ? 'The original chess set' : 'Scroll to explore ↓';
-      viewport.setAttribute('aria-label', motionPreference.matches
-        ? `The original custom chess pieces on an eight-by-eight board${robot ? ', with the SO-101 robot arm behind it' : ''}.`
-        : `The original custom chess pieces on an eight-by-eight board. Scroll to lift six pieces into a full orbit and return them to their squares${robot ? ', while the SO-101 arm turns, raises its joints and gently moves its gripper' : ''}.`);
+      if (motionPreference.matches) current = 0;
+      viewport.setAttribute('aria-label', 'Custom chessboard and pieces' +
+        (robot ? ' with the SO-101 arm' : '') +
+        (motionPreference.matches ? '.' : '. Six pieces lift, orbit and return to the board.'));
       resize();
-      if (motionPreference.matches) { current = target = 0; velocity = 0; }
+      requestFrame();
     }
     const visibility = new IntersectionObserver(entries => {
       active = entries[0].isIntersecting;
-      if (active) { readProgress(); current = target; velocity = 0; lastTime = 0; requestFrame(); }
+      if (active) { lastTime = 0; requestFrame(); }
       else { cancelAnimationFrame(raf); raf = 0; clearPointer(); }
     });
-    visibility.observe(section);
+    visibility.observe(viewport);
     const sizeObserver = new ResizeObserver(resize);
     sizeObserver.observe(viewport);
     sizeObserver.observe(section);
-    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('scroll', clearPointer, { passive: true });
     addEventListener('resize', resize, { passive: true });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { cancelAnimationFrame(raf); raf = 0; clearPointer(); }
-      else { lastTime = 0; readProgress(); current = target; velocity = 0; requestFrame(); }
+      else { lastTime = 0; requestFrame(); }
     });
     new MutationObserver(() => {
-      covered = ['splash-active', 'index-open', 'modal-open'].some(name => document.body.classList.contains(name));
+      covered = document.body.classList.contains('modal-open');
       if (covered) { cancelAnimationFrame(raf); raf = 0; clearPointer(); }
       else { lastTime = 0; requestFrame(); }
     }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
@@ -449,7 +412,7 @@ async function init() {
     });
     renderer.domElement.addEventListener('webglcontextrestored', () => {
       stopped = false;
-      section.classList.add('is-ready', 'is-enhanced');
+      section.classList.add('is-ready');
       setMotion();
       requestFrame();
     });
@@ -460,7 +423,6 @@ async function init() {
     warming = false;
     draw(current);
     section.classList.add('is-ready');
-    status.textContent = '';
     requestFrame();
   } catch (error) {
     renderer?.dispose();
@@ -478,12 +440,12 @@ section.querySelector('.chess-skip').addEventListener('click', event => {
   work.scrollIntoView({ behavior: 'instant' });
 });
 
-// The rest of the portfolio loads first. Only the visible orbit keeps an idle loop.
+// Visitors opening a deep link to an older entry can skip the heavy scene.
 const preload = new IntersectionObserver(entries => {
   if (!entries.some(entry => entry.isIntersecting)) return;
   preload.disconnect();
   init();
-}, { rootMargin: '800px 0px' });
+}, { rootMargin: '120px 0px' });
 preload.observe(section);
 
 // The link also works without scripting. No video source is assigned

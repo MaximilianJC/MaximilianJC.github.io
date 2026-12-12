@@ -14,7 +14,8 @@
 <link rel="preload" href="assets/showcase/arm.bin.gz?v=2" as="fetch" crossorigin>
 <link rel="modulepreload" href="assets/vendor/three/three.module.min.js">
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
+<link rel="modulepreload" href="project-orbit.mjs">
 </head>
 <body class="home">
 <div class="field" aria-hidden="true"></div>
@@ -36,10 +37,7 @@
 <header class="strip">
   <a class="wordmark" href="index.html#projects" aria-label="Maximilian Jakob Clari, portfolio">MJC<i>.</i></a>
   <span class="role">Robotics Engineer</span>
-  <nav aria-label="Contact and controls">
-    <button class="motion" type="button" aria-label="Pause animation" title="Pause animation" hidden>
-      <svg viewBox="0 0 16 16" aria-hidden="true"><path class="pause" d="M5 3V13M11 3V13"/><path class="play" d="M4 2L13 8L4 14Z"/></svg>
-    </button>
+  <nav aria-label="Contact">
     <a class="linkedin" href="https://www.linkedin.com/in/maximilian-jakob-clari-4214042a8" target="_blank" rel="noopener">LinkedIn <span>↗</span></a>
     <a href="mailto:maximilianjakobclari@gmail.com">Contact <span>↗</span></a>
   </nav>
@@ -51,7 +49,7 @@
     <p><b class="degree">Master’s student <em>in</em></b> Computer and Mechanical Engineering <span>HTW Berlin</span> <span><b id="age-stat">26</b> years old</span></p>
   </section>
 
-  <section class="projects" aria-label="Robotics projects">
+  <section class="projects" aria-label="Robotics projects" id="project-stage">
     <a href="chess.html" class="project">
       <div class="project-info">
         <p class="kicker"><b>01</b> Manipulation</p>
@@ -74,7 +72,7 @@
     </a>
     <a href="research.html" class="project">
       <div class="project-info">
-        <p class="kicker"><b>03</b> Research</p>
+        <p class="kicker"><b>03</b> <span>Research</span></p>
         <h2>Sim-to-Real</h2>
         <p class="soon">Coming soon</p>
       </div>
@@ -83,6 +81,16 @@
         <img src="assets/showcase/question.webp" alt="">
       </div>
     </a>
+    <div class="orbit-controls" hidden>
+      <button type="button" class="previous" aria-label="Previous project">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3m7-7-7 7 7 7"/></svg>
+      </button>
+      <div class="orbit-steps"></div>
+      <button type="button" class="next" aria-label="Next project">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg>
+      </button>
+      <span class="orbit-status" aria-live="polite" aria-atomic="true"></span>
+    </div>
   </section>
 
   <section class="audience" aria-label="Audience" id="reach-grid">
@@ -118,6 +126,7 @@
   </footer>
 </main>
 <script src="script.js?v=4"></script>
-<script type="module" src="showcase.js?v=6"></script>
+<script type="module" src="project-orbit.mjs"></script>
+<script type="module" src="showcase.js?v=7"></script>
 </body>
 </html>
