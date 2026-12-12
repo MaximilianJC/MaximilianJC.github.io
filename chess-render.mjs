@@ -86,3 +86,16 @@ export function createChessSet(THREE, geometries, ivory, quietIvory, quietCharco
   root.matrixAutoUpdate = false;
   return { root, heroes };
 }
+
+export async function chessPieces(THREE) {
+  const geometries = await loadChessGeometry(THREE);
+  geometries.forEach(geometry => {
+    geometry.rotateX(-Math.PI / 2);
+    geometry.scale(1 / 32, 1 / 32, 1 / 32);
+    geometry.computeBoundingBox();
+    const bounds = geometry.boundingBox;
+    geometry.translate(-(bounds.min.x + bounds.max.x) / 2, -bounds.min.y, -(bounds.min.z + bounds.max.z) / 2);
+    geometry.computeBoundingSphere();
+  });
+  return geometries;
+}

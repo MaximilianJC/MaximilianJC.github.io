@@ -3,13 +3,13 @@
   position: relative;
   height: calc(100svh - var(--strip));
   min-height: 600px;
-  margin: 20px 0 0;
+  margin: 0;
   background: #111110;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
 
-.chess-study.is-enhanced:not(.is-still) { height: 460svh; }
+.chess-study.is-enhanced:not(.is-still) { height: 340svh; }
 .chess-stage {
   position: sticky;
   top: var(--strip);
@@ -35,14 +35,14 @@
   color: var(--ink-2);
   margin-bottom: 16px;
 }
-.chess-heading h2 {
+.chess-heading h1 {
   font-family: var(--display);
-  font-size: clamp(25px, 3.2vw, 48px);
+  font-size: clamp(25px, 2.8vw, 48px);
   font-weight: 500;
   line-height: 1.2;
   letter-spacing: -.045em;
 }
-.chess-deck { font-size: 15px; color: var(--ink-2); margin-top: 12px; }
+.chess-deck { max-width: 34ch; font-size: 16px; color: var(--ink-2); margin-top: 12px; }
 .chess-materials { display: inline-flex; margin-top: 22px; border: 1px solid var(--line-2); pointer-events: auto; background: #111110b3; }
 .chess-materials button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 40px; padding: 0 15px; border: 0; border-bottom: 1px solid transparent; background: transparent; color: var(--ink-2); font: 10px var(--mono); letter-spacing: .06em; cursor: pointer; transition: color .2s, background-color .2s, border-color .2s; }
 .chess-materials button + button { border-left: 1px solid var(--line-2); }
@@ -134,10 +134,10 @@ html.chess-piece-hover .cursor-box { opacity: 1; transform: none; }
 }
 @media (max-width: 700px) {
   .chess-study { min-height: 640px; }
-  .chess-study.is-enhanced:not(.is-still) { height: 360svh; }
+  .chess-study.is-enhanced:not(.is-still) { height: 300svh; }
   .chess-stage { min-height: 600px; padding-top: 24px; }
   .chess-kicker { font-size: 9px; margin-bottom: 14px; }
-  .chess-heading h2 { font-size: clamp(23px, 6.6vw, 36px); }
+  .chess-heading h1 { font-size: clamp(23px, 6.6vw, 36px); }
   .chess-deck { font-size: 13px; max-width: 29ch; line-height: 1.6; }
   .chess-materials { margin-top: 14px; }
   .chess-materials button { min-height: 44px; padding: 0 12px; font-size: 9px; }
@@ -151,7 +151,7 @@ html.chess-piece-hover .cursor-box { opacity: 1; transform: none; }
 @media (max-height: 720px) and (max-width: 700px) {
   .chess-study, .chess-stage { min-height: 0; }
   .chess-stage { padding-top: 18px; row-gap: 10px; }
-  .chess-heading h2 { font-size: clamp(21px, 6.4vw, 30px); }
+  .chess-heading h1 { font-size: clamp(21px, 6.4vw, 30px); }
   .chess-deck { display: none; }
   .chess-materials { margin-top: 12px; }
   .chess-caption-title { font-size: 16px; margin-top: 6px; }
@@ -169,7 +169,7 @@ html.chess-piece-hover .cursor-box { opacity: 1; transform: none; }
   .chess-study { min-height: 0; }
   .chess-stage { min-height: 0; display: grid; grid-template-columns: minmax(220px, 34%) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) 54px; gap: 12px 20px; padding: 18px var(--pad) 0; }
   .chess-heading { position: relative; inset: auto; grid-area: 1 / 1; }
-  .chess-heading h2 { font-size: 24px; }
+  .chess-heading h1 { font-size: 24px; }
   .chess-kicker { margin-bottom: 8px; }
   .chess-deck { display: none; }
   .chess-materials { margin-top: 12px; }

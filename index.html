@@ -3,405 +3,119 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Maximilian Jakob Clari — Physical AI</title>
-<meta name="description" content="Maximilian Jakob Clari — Physical AI engineer building manipulation policies on the LeRobot SO-101, working toward a robot arm that plays chess.">
+<title>Maximilian Jakob Clari — Robotics</title>
+<meta name="description" content="Robotics projects by Maximilian Jakob Clari, a Computer Engineering master’s student at HTW Berlin. LeRobot Chess, a quadruped and sim-to-real research.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23111110%22/><text x=%2250%25%22 y=%2260%25%22 font-size=%2258%22 font-family=%22monospace%22 text-anchor=%22middle%22 fill=%22%23ff5a1f%22>M</text></svg>">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <link rel="preload" href="assets/fonts/panchang-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/showcase/arm.bin.gz" as="fetch" crossorigin>
+<link rel="modulepreload" href="assets/vendor/three/three.module.min.js">
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="chess.css?v=motion-3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
-<body>
-
+<body class="home">
 <div class="field" aria-hidden="true"></div>
 <div class="cursor" aria-hidden="true">
   <span class="cursor-glow"></span>
   <span class="cursor-pin"><i class="cursor-cross"></i><i class="cursor-box"></i></span>
 </div>
 
-<!-- Intro splash. Change the sentence below and nothing else — the animation
-     splits it into words and times itself from the word count. -->
-<div class="splash" id="splash">
+<div class="splash" id="splash" hidden>
+  <div class="model wave" data-model="wave">
+    <img src="assets/showcase/wave.webp" alt="">
+  </div>
   <p class="splash-line" id="splash-line">
-    Newton's 4th law: <em>an idiot in motion beats a genius at rest.</em>
+    Newton's 4th law: <em><span>an idiot in motion</span> <span>beats a genius at rest.</span></em>
   </p>
-  <span class="splash-skip">click to skip</span>
+  <button type="button" class="splash-skip">Skip intro <span>→</span></button>
 </div>
 
-<!-- Title block: the navigation, laid out like the title strip of a drawing. -->
 <header class="strip">
-  <a class="strip-cell strip-brand" href="#intro"><span class="wordmark">MJC<i>.</i></span></a>
-  <div class="strip-cell strip-id">
-    <span class="strip-name">Maximilian Jakob Clari</span>
-    <span class="strip-role">Physical AI Engineer</span>
-  </div>
-  <nav class="strip-cell strip-nav" aria-label="Sections">
-    <a href="#intro" data-target="intro"><span>01</span>Intro</a>
-    <a href="#work" data-target="work"><span>02</span>Work</a>
-    <a href="#log" data-target="log"><span>03</span>Log</a>
-    <a href="#reach" data-target="reach"><span>04</span>Reach</a>
-    <a href="#contact" data-target="contact"><span>05</span>Contact</a>
+  <a class="wordmark" href="index.html#projects" aria-label="Maximilian Jakob Clari, portfolio">MJC<i>.</i></a>
+  <span class="role">Robotics Engineer</span>
+  <nav aria-label="Contact and controls">
+    <button class="motion" type="button" aria-label="Pause animation" title="Pause animation" hidden>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path class="pause" d="M5 3V13M11 3V13"/><path class="play" d="M4 2L13 8L4 14Z"/></svg>
+    </button>
+    <a class="linkedin" href="https://www.linkedin.com/in/maximilian-jakob-clari-4214042a8" target="_blank" rel="noopener">LinkedIn <span>↗</span></a>
+    <a href="mailto:maximilianjakobclari@gmail.com">Contact <span>↗</span></a>
   </nav>
-  <div class="strip-cell strip-sheet">
-    <span class="strip-sheet-label">Sheet</span>
-    <span><b id="sheet-num">01</b>/05</span>
-    <span class="strip-sheet-name" id="sheet-name">Intro</span>
-  </div>
-  <div class="strip-cell strip-social">
-    <a href="https://www.instagram.com/mxjclabs/" target="_blank" rel="noopener" aria-label="Instagram">IG</a>
-    <a href="https://www.tiktok.com/@mxjc.labs" target="_blank" rel="noopener" aria-label="TikTok">TT</a>
-    <a href="https://www.youtube.com/@mxjclabs" target="_blank" rel="noopener" aria-label="YouTube">YT</a>
-    <a href="https://www.linkedin.com/in/maximilian-jakob-clari-4214042a8" target="_blank" rel="noopener" aria-label="LinkedIn">IN</a>
-  </div>
-  <button class="strip-cell strip-index" id="index-toggle" type="button" aria-expanded="false" aria-controls="index">Index</button>
 </header>
 
-<!-- Small screens: the strip collapses and the sections open from here. -->
-<div class="index" id="index" hidden>
-  <nav class="index-nav" aria-label="Sections">
-    <a href="#intro" data-target="intro"><span>01</span>Intro</a>
-    <a href="#work" data-target="work"><span>02</span>Work</a>
-    <a href="#log" data-target="log"><span>03</span>Log</a>
-    <a href="#reach" data-target="reach"><span>04</span>Reach</a>
-    <a href="#contact" data-target="contact"><span>05</span>Contact</a>
-  </nav>
-  <div class="index-foot">
-    <p><span class="strip-name">Maximilian Jakob Clari</span><span class="strip-role">Physical AI Engineer</span></p>
-    <div class="index-social">
-      <a href="https://www.instagram.com/mxjclabs/" target="_blank" rel="noopener" aria-label="Instagram">IG</a>
-      <a href="https://www.tiktok.com/@mxjc.labs" target="_blank" rel="noopener" aria-label="TikTok">TT</a>
-      <a href="https://www.youtube.com/@mxjclabs" target="_blank" rel="noopener" aria-label="YouTube">YT</a>
-      <a href="https://www.linkedin.com/in/maximilian-jakob-clari-4214042a8" target="_blank" rel="noopener" aria-label="LinkedIn">IN</a>
-    </div>
-  </div>
-</div>
-
-<main>
-
-  <!-- 01 — Intro -->
-  <section id="intro" class="sheet intro" data-sheet="Intro">
-    <header class="sheet-head" aria-hidden="true"><span class="sheet-no">01</span><span class="sheet-rule"></span><span>Intro</span></header>
-
-    <p class="eyebrow">PHYSICAL AI ENGINEER — BUILDING IN PUBLIC</p>
-    <h1 class="headline">
-      Making robots<br>that can <em>actually</em><br>touch the world.
-    </h1>
-
-    <div class="intro-body">
-      <dl class="intro-stats">
-        <div class="stat">
-          <dt class="stat-label">Age</dt>
-          <dd class="stat-val" id="age-stat">25</dd>
-        </div>
-        <div class="stat">
-          <dt class="stat-label">Studying</dt>
-          <dd class="stat-val">Computer Eng.</dd>
-        </div>
-        <div class="stat">
-          <dt class="stat-label">Platform</dt>
-          <dd class="stat-val">SO-101</dd>
-        </div>
-      </dl>
-
-      <div class="intro-copy">
-        <p class="intro-sub intro-lead">
-          I train manipulation policies on the LeRobot SO-101. Right now I'm working
-          toward an arm that plays chess on a real board.
-        </p>
-        <p class="intro-sub">
-          <span id="age-line">25</span>, based in Berlin, finishing my Master's in
-          Computer Engineering at HTW Berlin. I post everything I build.
-        </p>
-        <div class="intro-links">
-          <a href="#work" class="arrow-link">View work <span>→</span></a>
-          <a href="#contact" class="arrow-link">Get in touch <span>→</span></a>
-        </div>
-      </div>
-    </div>
+<main class="overview" id="projects">
+  <section class="identity" aria-label="Profile">
+    <h1>Maximilian <span>Jakob Clari<i>.</i></span></h1>
+    <p>Master’s student in Computer Engineering <span>HTW Berlin</span> <span><b id="age-stat">26</b> years old</span></p>
   </section>
 
-  <!-- A scroll-driven study of the original chess pieces and SO-101 assembly. -->
-  <section id="chess-study" class="chess-study" aria-labelledby="chess-title">
-    <div class="chess-stage">
-      <div class="chess-heading">
-        <p class="chess-kicker">SO-101 / THE PHYSICAL PIECES</p>
-        <h2 id="chess-title">Designed to move.</h2>
-        <p class="chess-deck">Drawn from scratch. Printed for the real world.</p>
-        <div class="chess-materials" role="group" aria-label="Scene palette">
-          <button type="button" data-palette="graphite" aria-pressed="true"><span class="chess-swatch graphite" aria-hidden="true"></span>Studio</button>
-          <button type="button" data-palette="original" aria-pressed="false"><span class="chess-swatch original" aria-hidden="true"></span>Real-world</button>
-        </div>
+  <section class="projects" aria-label="Robotics projects">
+    <a href="chess.html" class="project">
+      <div class="project-info">
+        <p class="kicker"><b>01</b> Manipulation</p>
+        <h2>LeRobot Chess</h2>
       </div>
-
-      <div class="chess-viewport" role="img" aria-label="The custom chess pieces on an eight-by-eight board, with the SO-101 robot arm behind it.">
-        <img class="chess-poster" src="assets/chess/poster.webp?v=studio-1" width="1440" height="1000" alt="" loading="lazy">
-        <div class="chess-canvas" aria-hidden="true"></div>
-        <div class="chess-labels" aria-hidden="true"></div>
+      <span class="arrow" aria-hidden="true">↗</span>
+      <div class="model chess" data-model="chess">
+        <img src="assets/showcase/chess.webp" alt="SO-101 arm with the custom chess set">
       </div>
-
-      <div class="chess-caption">
-        <span class="chess-caption-number" aria-hidden="true">01 — 03</span>
-        <p class="chess-caption-title">Every piece, purpose-built.</p>
-        <p class="chess-caption-detail">Six original designs. Made for a robot’s next move.</p>
+    </a>
+    <a href="quadruped.html" class="project">
+      <div class="project-info">
+        <p class="kicker"><b>02</b> Locomotion</p>
+        <h2>Quadruped</h2>
       </div>
-      <div class="chess-footer">
-        <span class="chess-scroll-hint">The original chess set</span>
-        <div class="chess-progress" aria-hidden="true"><i></i></div>
-        <a href="#work" class="chess-skip">Skip to work <span aria-hidden="true">↘</span></a>
+      <span class="arrow" aria-hidden="true">↗</span>
+      <div class="model leg" data-model="leg">
+        <img src="assets/showcase/leg.webp" alt="The red test leg and its two linkages">
       </div>
-      <p class="chess-status" role="status"></p>
-    </div>
+    </a>
+    <a href="research.html" class="project">
+      <div class="project-info">
+        <p class="kicker"><b>03</b> Research</p>
+        <h2>Sim-to-Real</h2>
+        <p class="soon">Coming soon</p>
+      </div>
+      <span class="arrow" aria-hidden="true">↗</span>
+      <div class="model question" data-model="question">
+        <img src="assets/showcase/question.webp" alt="">
+      </div>
+    </a>
   </section>
 
-  <!-- 02 — Work -->
-  <section id="work" class="sheet work" data-sheet="Work">
-    <header class="sheet-head" aria-hidden="true"><span class="sheet-no">02</span><span class="sheet-rule"></span><span>Work</span></header>
-    <h2 class="section-title">What I'm building</h2>
-
-    <div class="work-grid">
-      <article class="project project-main" data-modal="modal-chess" tabindex="0" role="button">
-        <div class="project-head">
-          <span class="project-index">01</span>
-          <span class="tag tag-live"><i></i>IN_DEVELOPMENT</span>
-        </div>
-        <div class="project-body">
-          <div class="project-text">
-            <h3 class="project-title">SO-101 Plays Chess</h3>
-            <p>
-              A LeRobot SO-101 arm that reads a physical chessboard, picks a
-              move, and moves the piece itself. No simulation.
-            </p>
-            <p class="project-tags">
-              <span>Robotics</span>
-              <span>Computer Vision</span>
-            </p>
-            <span class="project-open">Open project <i>→</i></span>
-          </div>
-          <figure class="board" aria-hidden="true">
-            <span class="dim dim-h"><b>256 mm</b></span>
-            <span class="dim dim-v"><b>256 mm</b></span>
-            <span class="board-ranks"><b>8</b><b>7</b><b>6</b><b>5</b><b>4</b><b>3</b><b>2</b><b>1</b></span>
-            <div class="board-viz"></div>
-            <span class="board-files"><b>a</b><b>b</b><b>c</b><b>d</b><b>e</b><b>f</b><b>g</b><b>h</b></span>
-          </figure>
-        </div>
-      </article>
-
-      <div class="work-side">
-        <article class="project project-small" data-modal="modal-act" tabindex="0" role="button">
-          <div class="project-head">
-            <span class="project-index">02</span>
-            <span class="tag tag-early"><i></i>V0.1</span>
-          </div>
-          <h3 class="project-title">ACT Policy Trainer</h3>
-          <p>
-            50 teleoperated demos, one ACT policy, and an arm that picks up a
-            ball and drops it in a bowl on its own.
-          </p>
-          <p class="project-tags">
-            <span>ACT</span>
-            <span>LeRobot</span>
-          </p>
-          <span class="project-open">Open project <i>→</i></span>
-        </article>
-
-        <div class="stack">
-          <p class="tag tag-stack"><i></i>STACK</p>
-          <ol class="stack-list">
-            <li>LeRobot SO-101</li>
-            <li>Teleoperation &amp; data collection</li>
-            <li>Everything else still open</li>
-          </ol>
-        </div>
-      </div>
+  <section class="audience" aria-label="Audience" id="reach-grid">
+    <div class="reach-total">
+      <strong id="reach-total">—</strong>
+      <span id="reach-label">Combined followers</span>
     </div>
-  </section>
-
-  <!-- 03 — Log -->
-  <section id="log" class="sheet log" data-sheet="Log">
-    <header class="sheet-head" aria-hidden="true"><span class="sheet-no">03</span><span class="sheet-rule"></span><span>Log</span></header>
-    <h2 class="section-title">Chess build log</h2>
-
-    <div class="log-table">
-      <div class="log-head" aria-hidden="true"><span>Date</span><span>Change</span></div>
-      <!-- Add a new entry by copying one block below. Newest goes on top. -->
-      <div class="log-list" id="log-list">
-
-        <div class="log-entry">
-          <span class="log-date log-date-soon">Video coming soon</span>
-          <div>
-            <h3 class="log-title">Recording training data</h3>
-            <p class="log-desc">
-              Next up: recording teleoperated demonstrations on the real board,
-              then training the first ACT policy on them.
-            </p>
-          </div>
-        </div>
-
-        <a class="log-entry" href="https://www.instagram.com/reel/DezQx9fMhCl/" target="_blank" rel="noopener">
-          <span class="log-date">2026-10-22</span>
-          <div>
-            <h3 class="log-title">Pieces and camera mount done</h3>
-            <p class="log-desc">
-              All pieces printed, with magnets that help the arm place them
-              precisely on their squares. Plus a top-down mount for the camera above the board.
-            </p>
-          </div>
-        </a>
-
-        <a class="log-entry" href="https://www.instagram.com/mxjclabs/" target="_blank" rel="noopener">
-          <span class="log-date">2026-09-24</span>
-          <div>
-            <h3 class="log-title">Chessboard done</h3>
-            <p class="log-desc">
-              3D-printed and assembled. First real piece of hardware for the
-              chess build.
-            </p>
-          </div>
-        </a>
-
-        <a class="log-entry" href="https://www.instagram.com/reel/Dcv7LLGM_wV/" target="_blank" rel="noopener">
-          <span class="log-date">2026-09-01</span>
-          <div>
-            <h3 class="log-title">ACT feasibility test</h3>
-            <p class="log-desc">
-              Not chess yet. Just checking whether I can train a policy at all:
-              50 teleoperated demos, and the SO-101 moves a ball into a bowl by itself.
-            </p>
-          </div>
-        </a>
-
-      </div>
-    </div>
-  </section>
-
-  <!-- 04 — Reach -->
-  <section id="reach" class="sheet reach" data-sheet="Reach">
-    <header class="sheet-head" aria-hidden="true"><span class="sheet-no">04</span><span class="sheet-rule"></span><span>Reach</span></header>
-    <h2 class="section-title">Building an audience, too</h2>
-
-    <div class="reach-grid" id="reach-grid">
-      <div class="reach-total">
-        <span class="reach-num" id="reach-total">0</span>
-        <span class="reach-label" id="reach-label">combined followers</span>
-        <p class="reach-updated" id="reach-updated"></p>
-      </div>
-
-      <div class="ledger">
+    <div class="ledger">
         <a class="ledger-row" data-platform="instagram" data-label="Instagram" href="https://www.instagram.com/mxjclabs/" target="_blank" rel="noopener">
           <span class="ledger-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.3" cy="6.7" r="1.05" fill="currentColor" stroke="none"/></svg></span>
           <span class="ledger-name">Instagram</span>
-          <span class="ledger-count" data-count>0</span>
+          <span class="ledger-count" data-count>—</span>
           <span class="ledger-bar"><i></i></span>
         </a>
         <a class="ledger-row" data-platform="tiktok" data-label="TikTok" href="https://www.tiktok.com/@mxjc.labs" target="_blank" rel="noopener">
           <span class="ledger-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.8 3.5v10.2a3.9 3.9 0 1 1-3.9-3.9c.34 0 .67.04.98.12"/><path d="M13.8 3.5c.35 2.4 2.1 4.1 4.5 4.4"/></svg></span>
           <span class="ledger-name">TikTok</span>
-          <span class="ledger-count" data-count>0</span>
+          <span class="ledger-count" data-count>—</span>
           <span class="ledger-bar"><i></i></span>
         </a>
         <a class="ledger-row" data-platform="youtube" data-label="YouTube" href="https://www.youtube.com/@mxjclabs" target="_blank" rel="noopener">
           <span class="ledger-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4.5"/><path d="M10 9.2 15.6 12 10 14.8Z" fill="currentColor" stroke="none"/></svg></span>
           <span class="ledger-name">YouTube</span>
-          <span class="ledger-count" data-count>0</span>
+          <span class="ledger-count" data-count>—</span>
           <span class="ledger-bar"><i></i></span>
         </a>
       </div>
-    </div>
   </section>
-
-  <!-- 05 — Contact -->
-  <section id="contact" class="sheet contact" data-sheet="Contact">
-    <header class="sheet-head" aria-hidden="true"><span class="sheet-no">05</span><span class="sheet-rule"></span><span>Contact</span></header>
-
-    <div class="contact-grid">
-      <div>
-        <h2 class="contact-title">Let's talk <em>robots</em>.</h2>
-        <p class="contact-sub">
-          Build updates go up here first.
-        </p>
-      </div>
-      <nav class="contact-links" aria-label="Profiles">
-        <a href="https://www.instagram.com/mxjclabs/" target="_blank" rel="noopener" class="row-link">Instagram <span>→</span></a>
-        <a href="https://www.tiktok.com/@mxjc.labs" target="_blank" rel="noopener" class="row-link">TikTok <span>→</span></a>
-        <a href="https://www.youtube.com/@mxjclabs" target="_blank" rel="noopener" class="row-link">YouTube <span>→</span></a>
-        <a href="https://www.linkedin.com/in/maximilian-jakob-clari-4214042a8" target="_blank" rel="noopener" class="row-link">LinkedIn <span>→</span></a>
-      </nav>
-    </div>
-  </section>
-
-  <footer class="footer">
-    <p>Maximilian Jakob Clari</p>
-    <nav class="footer-legal">
-      <a href="privacy.html">Privacy</a>
-    </nav>
-    <p>&copy; <span id="year"></span></p>
+  <footer>
+    <p id="reach-updated"></p>
+    <a class="linkedin" href="https://www.linkedin.com/in/maximilian-jakob-clari-4214042a8" target="_blank" rel="noopener">LinkedIn ↗</a>
+    <a href="privacy.html">Privacy</a>
   </footer>
-
 </main>
-
-<div class="modal" id="modal" hidden>
-  <div class="modal-backdrop" data-close></div>
-  <div class="modal-panel" role="dialog" aria-modal="true">
-    <button class="modal-close" data-close type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
-    <div class="modal-body" id="modal-body"></div>
-  </div>
-</div>
-
-<template id="modal-act">
-  <span class="tag tag-early"><i></i>V0.1 · DONE</span>
-  <h2 class="modal-title">ACT Policy Trainer</h2>
-  <p class="modal-lead">
-    A feasibility test: could I get an ACT policy working at all? 50 teleoperated
-    demos later, the SO-101 picks up a ball and drops it in a bowl on its own.
-    Separate from the chess build. Whether ACT is the right method there is
-    still open.
-  </p>
-
-  <dl class="modal-specs">
-    <div><dt>Demonstrations</dt><dd>50 teleoperated</dd></div>
-    <div><dt>Inputs</dt><dd>2 camera views + joint states</dd></div>
-    <div><dt>Policy</dt><dd>Action Chunking Transformer</dd></div>
-    <div><dt>Task</dt><dd>Pick &amp; place</dd></div>
-  </dl>
-
-  <div class="modal-links">
-    <a href="https://www.instagram.com/reel/Dcv7LLGM_wV/" target="_blank" rel="noopener" class="arrow-link">Watch on Instagram <span>→</span></a>
-    <a href="https://www.tiktok.com/@mxjc.labs" target="_blank" rel="noopener" class="arrow-link">Watch on TikTok <span>→</span></a>
-  </div>
-</template>
-
-<template id="modal-chess">
-  <span class="tag tag-live"><i></i>IN_DEVELOPMENT</span>
-  <h2 class="modal-title">SO-101 Plays Chess</h2>
-  <p class="modal-lead">
-    A robot arm that plays chess against a human on a physical board.
-    Currently being built.
-  </p>
-
-  <dl class="modal-specs">
-    <div><dt>Status</dt><dd>Recording training data</dd></div>
-    <div><dt>Hardware</dt><dd>LeRobot SO-101</dd></div>
-    <div><dt>Board</dt><dd>3D-printed, magnetic pieces</dd></div>
-    <div><dt>Method</dt><dd>ACT, first attempt</dd></div>
-  </dl>
-
-  <h3 class="modal-h3">What still needs solving</h3>
-  <ol class="modal-steps">
-    <li><strong>See the board.</strong></li>
-    <li><strong>Pick a move.</strong></li>
-    <li><strong>Move the piece.</strong></li>
-    <li><strong>Handle reality.</strong></li>
-  </ol>
-
-  <div class="modal-links">
-    <a href="https://www.instagram.com/mxjclabs/" target="_blank" rel="noopener" class="arrow-link">Follow the build <span>→</span></a>
-  </div>
-</template>
-
-<script src="script.js"></script>
-<script type="module" src="chess.js?v=motion-3"></script>
+<script src="script.js?v=4"></script>
+<script type="module" src="showcase.js"></script>
 </body>
 </html>

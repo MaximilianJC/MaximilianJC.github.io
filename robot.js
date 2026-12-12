@@ -21,6 +21,18 @@ export async function createRobot(THREE, load = fetch) {
   }
   if (data.version !== 3 || buffer.byteLength !== data.bytes) throw new Error('Incomplete robot asset');
 
+  return createRobotRig(THREE, data, part => {
+    const geometry = new THREE.BufferGeometry();
+    const n = part.vertices;
+    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buffer, part.offset, n * 3), 3));
+    geometry.setAttribute('normal', new THREE.BufferAttribute(new Int16Array(buffer, part.offset + n * 12, n * 3), 3, true));
+    geometry.setIndex(new THREE.BufferAttribute(new Uint16Array(buffer, part.offset + n * 18, part.indices), 1));
+    return geometry;
+  });
+}
+
+// The lightweight intro and full chess model share the measured joint chain.
+export function createRobotRig(THREE, data, geometryFor) {
   const root = new THREE.Group();
   root.name = 'SO-101 — original CAD';
   root.position.set(-0.35, -0.27, -8.45);
@@ -52,11 +64,7 @@ export async function createRobot(THREE, load = fetch) {
     parent.add(joints[i]);
   });
   for (const part of data.groups) {
-    const geometry = new THREE.BufferGeometry();
-    const n = part.vertices;
-    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(buffer, part.offset, n * 3), 3));
-    geometry.setAttribute('normal', new THREE.BufferAttribute(new Int16Array(buffer, part.offset + n * 12, n * 3), 3, true));
-    geometry.setIndex(new THREE.BufferAttribute(new Uint16Array(buffer, part.offset + n * 18, part.indices), 1));
+    const geometry = geometryFor(part);
     geometry.computeBoundingSphere();
     const mesh = new THREE.Mesh(geometry, materials[part.material]);
     mesh.userData.cadMaterial = part.material;
@@ -72,16 +80,19 @@ export async function createRobot(THREE, load = fetch) {
   root.traverse(object => { object.updateMatrix(); object.matrixAutoUpdate = false; });
   let lastProgress = -1, lastMix = -1;
 
+  function pose(angles) {
+    for (let i = 1; i < joints.length; i++) {
+      joints[i].quaternion.setFromAxisAngle(axes[i], angles[i - 1]);
+      joints[i].updateMatrix();
+    }
+    lastProgress = -1;
+  }
   return {
-    root,
+    root, pose,
     update(progress, mix = 0) {
       if (progress === lastProgress && mix === lastMix) return;
       if (progress !== lastProgress) {
-        const angles = robotPose(progress);
-        for (let i = 1; i < joints.length; i++) {
-          joints[i].quaternion.setFromAxisAngle(axes[i], angles[i - 1]);
-          joints[i].updateMatrix();
-        }
+        pose(robotPose(progress));
       }
       if (mix !== lastMix) {
         shellColour.lerpColors(colours[0].shell, colours[1].shell, mix);

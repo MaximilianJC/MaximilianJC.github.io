@@ -1,6 +1,6 @@
 import { PIECES, piecePose, floatOffset, orbitPresence, ease, clamp, followScroll } from './chess-motion.mjs?v=motion-3';
 import { PALETTES, paletteFromSearch, paletteURL } from './chess-palettes.mjs?v=studio-1';
-import { loadChessGeometry, createChessSet, pixelRatioFor, frameDelta } from './chess-render.mjs?v=motion-3';
+import { chessPieces, createChessSet, pixelRatioFor, frameDelta } from './chess-render.mjs?v=4';
 
 const section = document.querySelector('.chess-study');
 const stage = section.querySelector('.chess-stage');
@@ -38,9 +38,9 @@ section.classList.toggle('is-still', motionPreference.matches);
 let started = false;
 
 const captions = [
-  ['01 — 03', 'Every piece, purpose-built.', 'Six original designs. Made for a robot’s next move.'],
-  ['02 — 03', 'A different kind of movement.', 'Six forms. One full revolution. Every angle considered.'],
-  ['03 — 03', 'Back to the real world.', 'Same pieces. Same squares. Ready for the next move.'],
+  ['01 — 03', 'The board', 'Eight ranks, eight files, 32 mm per square.'],
+  ['02 — 03', 'The pieces', 'All six designs are 56 mm tall.'],
+  ['03 — 03', 'Placement', 'Magnets help centre each piece on its square.'],
 ];
 
 function fallback() {
@@ -63,7 +63,7 @@ async function init() {
   try {
     const [THREE, { createRobot }] = await Promise.all([
       import('./assets/vendor/three/three.module.min.js'),
-      import('./robot.js?v=motion-3'),
+      import('./robot.js?v=4'),
     ]);
     const narrow = () => viewport.clientWidth < 800;
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
@@ -183,15 +183,7 @@ async function init() {
     board.traverse(object => { object.updateMatrix(); object.matrixAutoUpdate = false; });
 
     // Keep source triangles and dimensions; only convert CAD's Z-up to Three's Y-up.
-    const geometries = await loadChessGeometry(THREE);
-    geometries.forEach(geometry => {
-      geometry.rotateX(-Math.PI / 2);
-      geometry.scale(1 / 32, 1 / 32, 1 / 32);
-      geometry.computeBoundingBox();
-      const bounds = geometry.boundingBox;
-      geometry.translate(-(bounds.min.x + bounds.max.x) / 2, -bounds.min.y, -(bounds.min.z + bounds.max.z) / 2);
-      geometry.computeBoundingSphere();
-    });
+    const geometries = await chessPieces(THREE);
     const chessSet = createChessSet(THREE, geometries, ivory, quietIvory, quietCharcoal);
     const heroes = chessSet.heroes;
     scene.add(chessSet.root);
@@ -208,7 +200,6 @@ async function init() {
     if (robot) {
       scene.add(robot.root);
       section.classList.add('has-robot');
-      captions[2] = ['03 — 03', 'Your move, SO-101.', 'The pieces return. The arm gets ready.'];
     }
 
     let raf = 0, active = false, current = 0, velocity = 0, target = 0, lastTime = 0, caption = -1;

@@ -1,0 +1,254 @@
+{
+  "units": "mm",
+  "joints": [
+    {
+      "name": "base",
+      "parent": -1,
+      "pivot": [
+        0,
+        0,
+        0.39429554
+      ],
+      "axis": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "shoulder_pan",
+      "parent": 0,
+      "pivot": [
+        -0.0994228795170784,
+        -7.551668167114258,
+        63.39710235595703
+      ],
+      "axis": [
+        -5.095732607105633e-07,
+        -0.008726023889667044,
+        0.9999619275286523
+      ]
+    },
+    {
+      "name": "shoulder_lift",
+      "parent": 1,
+      "pivot": [
+        -14.621891021728516,
+        -38.86861038208008,
+        119.75733184814453
+      ],
+      "axis": [
+        0.9999619234179774,
+        0.008726162741684642,
+        7.614476105448352e-05
+      ]
+    },
+    {
+      "name": "elbow",
+      "parent": 2,
+      "pivot": [
+        -13.110570907592773,
+        73.5726089477539,
+        148.46482849121094
+      ],
+      "axis": [
+        0.9999238479103093,
+        0.008649621610538328,
+        0.008802410251456965
+      ]
+    },
+    {
+      "name": "wrist_pitch",
+      "parent": 3,
+      "pivot": [
+        -11.028352737426758,
+        -60.576908111572266,
+        152.27857971191406
+      ],
+      "axis": [
+        0.9998476976154309,
+        -0.00015297001220496357,
+        0.017451595150506698
+      ]
+    },
+    {
+      "name": "wrist_roll",
+      "parent": 4,
+      "pivot": [
+        7.061803817749023,
+        -119.74303436279297,
+        152.07366943359375
+      ],
+      "axis": [
+        -5.468226514021648e-07,
+        0.9999612570519942,
+        0.0088025220645392
+      ]
+    },
+    {
+      "name": "gripper",
+      "parent": 5,
+      "pivot": [
+        23.73253059387207,
+        -145.7043914794922,
+        172.06500244140625
+      ],
+      "axis": [
+        0.9999619226407477,
+        -7.600314802284276e-05,
+        0.008726253041302055
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "joint": 0,
+      "material": "metal",
+      "offset": 0,
+      "vertices": 3624,
+      "indices": 9096
+    },
+    {
+      "joint": 0,
+      "material": "servo",
+      "offset": 50808,
+      "vertices": 1478,
+      "indices": 6264
+    },
+    {
+      "joint": 0,
+      "material": "shell",
+      "offset": 76638,
+      "vertices": 6405,
+      "indices": 19713
+    },
+    {
+      "joint": 1,
+      "material": "metal",
+      "offset": 173710,
+      "vertices": 1388,
+      "indices": 2646
+    },
+    {
+      "joint": 1,
+      "material": "servo",
+      "offset": 191494,
+      "vertices": 1507,
+      "indices": 6522
+    },
+    {
+      "joint": 1,
+      "material": "shell",
+      "offset": 218102,
+      "vertices": 5072,
+      "indices": 15180
+    },
+    {
+      "joint": 2,
+      "material": "metal",
+      "offset": 294110,
+      "vertices": 1397,
+      "indices": 2646
+    },
+    {
+      "joint": 2,
+      "material": "servo",
+      "offset": 311976,
+      "vertices": 1539,
+      "indices": 6720
+    },
+    {
+      "joint": 2,
+      "material": "shell",
+      "offset": 339268,
+      "vertices": 4391,
+      "indices": 13278
+    },
+    {
+      "joint": 3,
+      "material": "metal",
+      "offset": 405344,
+      "vertices": 1398,
+      "indices": 2646
+    },
+    {
+      "joint": 3,
+      "material": "servo",
+      "offset": 423218,
+      "vertices": 1553,
+      "indices": 6768
+    },
+    {
+      "joint": 3,
+      "material": "shell",
+      "offset": 450732,
+      "vertices": 6313,
+      "indices": 22512
+    },
+    {
+      "joint": 4,
+      "material": "metal",
+      "offset": 552574,
+      "vertices": 1252,
+      "indices": 2442
+    },
+    {
+      "joint": 4,
+      "material": "servo",
+      "offset": 568726,
+      "vertices": 1548,
+      "indices": 6756
+    },
+    {
+      "joint": 4,
+      "material": "shell",
+      "offset": 596170,
+      "vertices": 5853,
+      "indices": 20790
+    },
+    {
+      "joint": 5,
+      "material": "metal",
+      "offset": 690428,
+      "vertices": 1076,
+      "indices": 2034
+    },
+    {
+      "joint": 5,
+      "material": "servo",
+      "offset": 704180,
+      "vertices": 1559,
+      "indices": 6846
+    },
+    {
+      "joint": 5,
+      "material": "shell",
+      "offset": 731904,
+      "vertices": 4717,
+      "indices": 16200
+    },
+    {
+      "joint": 6,
+      "material": "metal",
+      "offset": 806758,
+      "vertices": 1122,
+      "indices": 2238
+    },
+    {
+      "joint": 6,
+      "material": "servo",
+      "offset": 821332,
+      "vertices": 30,
+      "indices": 90
+    },
+    {
+      "joint": 6,
+      "material": "shell",
+      "offset": 821782,
+      "vertices": 4507,
+      "indices": 15726
+    }
+  ],
+  "bytes": 893798,
+  "triangles": 62371
+}
