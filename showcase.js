@@ -1,5 +1,5 @@
 import * as T from './assets/vendor/three/three.module.min.js';
-import { createRobotRig } from './robot.js?v=4';
+import { createRobotRig } from './robot.js?v=6';
 import { chessPieces, createChessSet } from './chess-render.mjs?v=4';
 import { piecePose, floatOffset } from './chess-motion.mjs?v=motion-3';
 import { robotPose } from './robot-motion.mjs?v=motion-3';
@@ -14,7 +14,7 @@ const finish = (color, roughness = .42, metalness = .18) =>
 async function packed(name) {
   const base = new URL('./assets/showcase/', import.meta.url);
   const [meta, payload] = await Promise.all(['.json', '.bin.gz'].map(suffix =>
-    fetch(new URL(name + suffix + (name === 'leg' ? '?v=2' : ''), base)).then(response => {
+    fetch(new URL(name + suffix + '?v=2', base)).then(response => {
       if (!response.ok) throw new Error('Missing ' + name + suffix);
       return response;
     })));
@@ -294,6 +294,7 @@ function illuminate(view, environment) {
 function start() {
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
   const environment = studio();
+  renderer.setClearColor(0x111110, 0);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.autoClear = false;
@@ -314,6 +315,7 @@ function start() {
   let host, raf = 0, last = 0, seconds = 0, paused = motion.matches;
   let height, visible = true, lost = false, sizing = true, lastOutput = -1;
   let quality = 1, cost = 16, samples = 0;
+  let warming = false;
 
   function schedule() {
     if (!raf && visible && !lost && !document.hidden) raf = requestAnimationFrame(render);
@@ -332,6 +334,9 @@ function start() {
       intro.view = null;
     }
     host = playingIntro() ? wave : main;
+    // A reparented canvas can still contain the last intro frame.
+    canvas.hidden = true;
+    warming = host === wave;
     host.appendChild(canvas);
     last = seconds = 0;
     visible = true;
@@ -342,8 +347,11 @@ function start() {
     const width = Math.round(rect.width);
     height = Math.round(rect.height);
     if (!width || !height) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(1700000 / (width*height))) * quality);
-    renderer.setSize(width, height, false);
+    const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(1700000 / (width*height))) * quality;
+    if (canvas.width !== Math.floor(width*ratio) || canvas.height !== Math.floor(height*ratio)
+        || renderer.getPixelRatio() !== ratio) {
+      renderer.setDrawingBufferSize(width, height, ratio);
+    }
     for (const slot of entries) {
       if (!host.contains(slot.element)) continue;
       const r = slot.element.getBoundingClientRect();
@@ -377,7 +385,7 @@ function start() {
       }
     }
     last = now;
-    if (!paused) seconds += dt;
+    if (!paused && !canvas.hidden) seconds += dt;
     renderer.setScissorTest(false);
     renderer.clear();
     renderer.setScissorTest(true);
@@ -401,8 +409,18 @@ function start() {
       renderer.setViewport(x,y,w,h);
       renderer.setScissor(x,y,w,h);
       renderer.render(view.scene, view.camera);
-      if (!element.classList.contains('live')) element.classList.add('live');
       running = true;
+      if (!warming && !lost) {
+        canvas.hidden = false;
+        if (!element.classList.contains('live')) element.classList.add('live');
+      }
+    }
+    // Keep the matching first-pose poster on screen while the GPU builds
+    // the environment and shadow maps. Present frame zero on the next paint.
+    if (running && warming) {
+      warming = false;
+      schedule();
+      return;
     }
     if (running && !paused) schedule();
   }
@@ -435,6 +453,7 @@ function start() {
   canvas.addEventListener('webglcontextlost', event => {
     event.preventDefault();
     lost = true;
+    canvas.hidden = true;
     cancelAnimationFrame(raf);
     raf = 0;
     for (const { element } of entries) element.classList.remove('live');
@@ -443,6 +462,7 @@ function start() {
   });
   canvas.addEventListener('webglcontextrestored', () => {
     lost = false;
+    warming = host === wave;
     button.hidden = false;
     if (scrub) scrub.hidden = false;
     resize();

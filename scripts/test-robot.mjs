@@ -14,8 +14,10 @@ const compressed = await readFile(new URL('../assets/robot/so101.bin.gz', import
 assert.deepEqual(gunzipSync(compressed), binary, 'Lossless network compression');
 assert.equal(compressed.byteLength, data.compressedBytes);
 assert.ok(compressed.byteLength < 3_500_000, 'Detailed CAD remains a bounded download');
-assert.equal(data.triangles, 312957, 'All retained CAD faces except nine degenerate faces');
-assert.equal(data.components.reduce((n,c)=>n+c.sourceTriangles,0)-data.triangles,9);
+assert.equal(data.triangles, 273353, 'Retained CAD faces without the external bus board');
+assert.equal(data.components.reduce((n,c)=>n+c.sourceTriangles,0)-data.triangles,1);
+assert.deepEqual(data.components.filter(c => c.joint === 'base').map(c => c.component),
+  [17,20,26,36,79,167,172,175,180,184,185], 'Keep the base, bracket, servo and mounting hardware');
 const robot = await createRobot(THREE, async url => {
   const bytes = await readFile(url);
   return new Response(bytes);

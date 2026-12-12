@@ -5,9 +5,9 @@
   "units": "mm",
   "up": "Z",
   "sourceTriangles": 752714,
-  "triangles": 312957,
-  "bytes": 6013108,
-  "compressedBytes": 3474136,
+  "triangles": 273353,
+  "bytes": 5109196,
+  "compressedBytes": 3160750,
   "joints": [
     {
       "name": "base",
@@ -113,146 +113,146 @@
       "joint": 0,
       "material": "metal",
       "offset": 0,
-      "vertices": 37582,
-      "indices": 121296
+      "vertices": 2504,
+      "indices": 8184
     },
     {
       "joint": 0,
       "material": "servo",
-      "offset": 919068,
+      "offset": 61440,
       "vertices": 8834,
       "indices": 38574
     },
     {
       "joint": 0,
       "material": "shell",
-      "offset": 1155228,
-      "vertices": 13986,
-      "indices": 61617
+      "offset": 297600,
+      "vertices": 12048,
+      "indices": 55917
     },
     {
       "joint": 1,
       "material": "metal",
-      "offset": 1530212,
+      "offset": 626300,
       "vertices": 8420,
       "indices": 35352
     },
     {
       "joint": 1,
       "material": "servo",
-      "offset": 1752476,
+      "offset": 848564,
       "vertices": 9098,
       "indices": 39366
     },
     {
       "joint": 1,
       "material": "shell",
-      "offset": 1994972,
+      "offset": 1091060,
       "vertices": 12105,
       "indices": 47448
     },
     {
       "joint": 2,
       "material": "metal",
-      "offset": 2307760,
+      "offset": 1403848,
       "vertices": 8420,
       "indices": 35352
     },
     {
       "joint": 2,
       "material": "servo",
-      "offset": 2530024,
+      "offset": 1626112,
       "vertices": 9098,
       "indices": 39366
     },
     {
       "joint": 2,
       "material": "shell",
-      "offset": 2772520,
+      "offset": 1868608,
       "vertices": 10764,
       "indices": 41502
     },
     {
       "joint": 3,
       "material": "metal",
-      "offset": 3049276,
+      "offset": 2145364,
       "vertices": 8420,
       "indices": 35352
     },
     {
       "joint": 3,
       "material": "servo",
-      "offset": 3271540,
+      "offset": 2367628,
       "vertices": 9098,
       "indices": 39366
     },
     {
       "joint": 3,
       "material": "shell",
-      "offset": 3514036,
+      "offset": 2610124,
       "vertices": 15963,
       "indices": 70350
     },
     {
       "joint": 4,
       "material": "metal",
-      "offset": 3942072,
+      "offset": 3038160,
       "vertices": 7582,
       "indices": 32604
     },
     {
       "joint": 4,
       "material": "servo",
-      "offset": 4143756,
+      "offset": 3239844,
       "vertices": 9362,
       "indices": 40158
     },
     {
       "joint": 4,
       "material": "shell",
-      "offset": 4392588,
+      "offset": 3488676,
       "vertices": 14514,
       "indices": 64974
     },
     {
       "joint": 5,
       "material": "metal",
-      "offset": 4783788,
+      "offset": 3879876,
       "vertices": 6827,
       "indices": 27180
     },
     {
       "joint": 5,
       "material": "servo",
-      "offset": 4961036,
+      "offset": 4057124,
       "vertices": 8834,
       "indices": 38574
     },
     {
       "joint": 5,
       "material": "shell",
-      "offset": 5197196,
+      "offset": 4293284,
       "vertices": 12073,
       "indices": 50640
     },
     {
       "joint": 6,
       "material": "metal",
-      "offset": 5515792,
+      "offset": 4611880,
       "vertices": 6744,
       "indices": 29856
     },
     {
       "joint": 6,
       "material": "servo",
-      "offset": 5696896,
+      "offset": 4792984,
       "vertices": 264,
       "indices": 792
     },
     {
       "joint": 6,
       "material": "shell",
-      "offset": 5703232,
+      "offset": 4799320,
       "vertices": 11754,
       "indices": 49152
     }
@@ -308,13 +308,6 @@
       "triangles": 10550
     },
     {
-      "component": 19,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 8000,
-      "triangles": 7992
-    },
-    {
       "component": 20,
       "joint": "base",
       "material": "shell",
@@ -364,13 +357,6 @@
       "triangles": 5940
     },
     {
-      "component": 32,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 5560,
-      "triangles": 5560
-    },
-    {
       "component": 33,
       "joint": "elbow",
       "material": "servo",
@@ -413,27 +399,6 @@
       "triangles": 5450
     },
     {
-      "component": 39,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 5012,
-      "triangles": 5012
-    },
-    {
-      "component": 49,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 3190,
-      "triangles": 3190
-    },
-    {
-      "component": 57,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 2750,
-      "triangles": 2750
-    },
-    {
       "component": 67,
       "joint": "gripper",
       "material": "shell",
@@ -474,20 +439,6 @@
       "material": "shell",
       "sourceTriangles": 2086,
       "triangles": 2086
-    },
-    {
-      "component": 73,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 1796,
-      "triangles": 1796
-    },
-    {
-      "component": 74,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 1796,
-      "triangles": 1796
     },
     {
       "component": 78,
@@ -882,55 +833,6 @@
       "triangles": 1198
     },
     {
-      "component": 134,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 1188,
-      "triangles": 1188
-    },
-    {
-      "component": 135,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 1188,
-      "triangles": 1188
-    },
-    {
-      "component": 136,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 1188,
-      "triangles": 1188
-    },
-    {
-      "component": 137,
-      "joint": "base",
-      "material": "shell",
-      "sourceTriangles": 950,
-      "triangles": 950
-    },
-    {
-      "component": 138,
-      "joint": "base",
-      "material": "shell",
-      "sourceTriangles": 950,
-      "triangles": 950
-    },
-    {
-      "component": 139,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 868,
-      "triangles": 868
-    },
-    {
-      "component": 140,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 640,
-      "triangles": 640
-    },
-    {
       "component": 145,
       "joint": "wrist_roll",
       "material": "metal",
@@ -1099,27 +1001,6 @@
       "triangles": 458
     },
     {
-      "component": 181,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 452,
-      "triangles": 452
-    },
-    {
-      "component": 182,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 452,
-      "triangles": 452
-    },
-    {
-      "component": 183,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 452,
-      "triangles": 452
-    },
-    {
       "component": 184,
       "joint": "base",
       "material": "metal",
@@ -1139,20 +1020,6 @@
       "material": "shell",
       "sourceTriangles": 382,
       "triangles": 382
-    },
-    {
-      "component": 188,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 324,
-      "triangles": 324
-    },
-    {
-      "component": 189,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 324,
-      "triangles": 324
     },
     {
       "component": 190,
@@ -1195,181 +1062,6 @@
       "material": "servo",
       "sourceTriangles": 264,
       "triangles": 264
-    },
-    {
-      "component": 199,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 212,
-      "triangles": 212
-    },
-    {
-      "component": 200,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 212,
-      "triangles": 212
-    },
-    {
-      "component": 201,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 208,
-      "triangles": 208
-    },
-    {
-      "component": 202,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 208,
-      "triangles": 208
-    },
-    {
-      "component": 203,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 192,
-      "triangles": 192
-    },
-    {
-      "component": 204,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 192,
-      "triangles": 192
-    },
-    {
-      "component": 207,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 128,
-      "triangles": 128
-    },
-    {
-      "component": 236,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 84,
-      "triangles": 84
-    },
-    {
-      "component": 237,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 84,
-      "triangles": 84
-    },
-    {
-      "component": 239,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 80,
-      "triangles": 80
-    },
-    {
-      "component": 240,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 80,
-      "triangles": 80
-    },
-    {
-      "component": 244,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 64,
-      "triangles": 64
-    },
-    {
-      "component": 245,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 64,
-      "triangles": 64
-    },
-    {
-      "component": 246,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 64,
-      "triangles": 64
-    },
-    {
-      "component": 247,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 64,
-      "triangles": 64
-    },
-    {
-      "component": 248,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 64,
-      "triangles": 64
-    },
-    {
-      "component": 249,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 64,
-      "triangles": 64
-    },
-    {
-      "component": 250,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 64,
-      "triangles": 64
-    },
-    {
-      "component": 251,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 64,
-      "triangles": 64
-    },
-    {
-      "component": 252,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 64,
-      "triangles": 64
-    },
-    {
-      "component": 253,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 64,
-      "triangles": 64
-    },
-    {
-      "component": 254,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 64,
-      "triangles": 64
-    },
-    {
-      "component": 255,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 64,
-      "triangles": 64
-    },
-    {
-      "component": 256,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 64,
-      "triangles": 64
-    },
-    {
-      "component": 274,
-      "joint": "base",
-      "material": "metal",
-      "sourceTriangles": 20,
-      "triangles": 20
     }
   ]
 }

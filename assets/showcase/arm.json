@@ -105,150 +105,150 @@
       "joint": 0,
       "material": "metal",
       "offset": 0,
-      "vertices": 3624,
-      "indices": 9096
+      "vertices": 588,
+      "indices": 1044
     },
     {
       "joint": 0,
       "material": "servo",
-      "offset": 50808,
-      "vertices": 1478,
-      "indices": 6264
+      "offset": 7380,
+      "vertices": 2167,
+      "indices": 8232
     },
     {
       "joint": 0,
       "material": "shell",
-      "offset": 76638,
-      "vertices": 6405,
-      "indices": 19713
+      "offset": 43348,
+      "vertices": 5412,
+      "indices": 18441
     },
     {
       "joint": 1,
       "material": "metal",
-      "offset": 173710,
-      "vertices": 1388,
-      "indices": 2646
+      "offset": 128938,
+      "vertices": 1538,
+      "indices": 2904
     },
     {
       "joint": 1,
       "material": "servo",
-      "offset": 191494,
-      "vertices": 1507,
-      "indices": 6522
+      "offset": 148588,
+      "vertices": 2368,
+      "indices": 8886
     },
     {
       "joint": 1,
       "material": "shell",
-      "offset": 218102,
-      "vertices": 5072,
-      "indices": 15180
+      "offset": 187672,
+      "vertices": 5070,
+      "indices": 15648
     },
     {
       "joint": 2,
       "material": "metal",
-      "offset": 294110,
-      "vertices": 1397,
-      "indices": 2646
+      "offset": 264598,
+      "vertices": 1544,
+      "indices": 2904
     },
     {
       "joint": 2,
       "material": "servo",
-      "offset": 311976,
-      "vertices": 1539,
-      "indices": 6720
+      "offset": 284302,
+      "vertices": 2397,
+      "indices": 9084
     },
     {
       "joint": 2,
       "material": "shell",
-      "offset": 339268,
-      "vertices": 4391,
-      "indices": 13278
+      "offset": 324044,
+      "vertices": 4390,
+      "indices": 13686
     },
     {
       "joint": 3,
       "material": "metal",
-      "offset": 405344,
-      "vertices": 1398,
-      "indices": 2646
+      "offset": 390926,
+      "vertices": 1540,
+      "indices": 2904
     },
     {
       "joint": 3,
       "material": "servo",
-      "offset": 423218,
-      "vertices": 1553,
-      "indices": 6768
+      "offset": 410594,
+      "vertices": 2418,
+      "indices": 9132
     },
     {
       "joint": 3,
       "material": "shell",
-      "offset": 450732,
-      "vertices": 6313,
-      "indices": 22512
+      "offset": 450620,
+      "vertices": 6364,
+      "indices": 23208
     },
     {
       "joint": 4,
       "material": "metal",
-      "offset": 552574,
-      "vertices": 1252,
-      "indices": 2442
+      "offset": 554312,
+      "vertices": 1314,
+      "indices": 2556
     },
     {
       "joint": 4,
       "material": "servo",
-      "offset": 568726,
-      "vertices": 1548,
-      "indices": 6756
+      "offset": 571250,
+      "vertices": 2581,
+      "indices": 9516
     },
     {
       "joint": 4,
       "material": "shell",
-      "offset": 596170,
-      "vertices": 5853,
-      "indices": 20790
+      "offset": 613512,
+      "vertices": 5759,
+      "indices": 21432
     },
     {
       "joint": 5,
       "material": "metal",
-      "offset": 690428,
-      "vertices": 1076,
-      "indices": 2034
+      "offset": 708208,
+      "vertices": 1266,
+      "indices": 2436
     },
     {
       "joint": 5,
       "material": "servo",
-      "offset": 704180,
-      "vertices": 1559,
-      "indices": 6846
+      "offset": 724474,
+      "vertices": 2248,
+      "indices": 8814
     },
     {
       "joint": 5,
       "material": "shell",
-      "offset": 731904,
-      "vertices": 4717,
-      "indices": 16200
+      "offset": 762334,
+      "vertices": 4737,
+      "indices": 16710
     },
     {
       "joint": 6,
       "material": "metal",
-      "offset": 806758,
-      "vertices": 1122,
-      "indices": 2238
+      "offset": 838388,
+      "vertices": 1127,
+      "indices": 2208
     },
     {
       "joint": 6,
       "material": "servo",
-      "offset": 821332,
-      "vertices": 30,
-      "indices": 90
+      "offset": 852948,
+      "vertices": 172,
+      "indices": 396
     },
     {
       "joint": 6,
       "material": "shell",
-      "offset": 821782,
-      "vertices": 4507,
-      "indices": 15726
+      "offset": 855288,
+      "vertices": 4632,
+      "indices": 16794
     }
   ],
-  "bytes": 893798,
-  "triangles": 62371
+  "bytes": 930564,
+  "triangles": 65645
 }

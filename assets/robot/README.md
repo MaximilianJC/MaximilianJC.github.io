@@ -6,9 +6,11 @@ The original 37,635,784-byte file is unchanged on disk. Its SHA-256 is recorded 
 
 The web model retains the actual base, brackets, arm links, servo housings, fixed
 gripper and moving jaw. The source has 752,714 triangles in 311 connected solids.
-The web version has 312,957 triangles, 159 retained solids and 21 draw calls.
-It retains the source surfaces of every included component; only nine degenerate
-faces are removed. No decimation is applied. The export checks the complete
+The web version has 273,353 triangles, 115 retained solids and 21 draw calls.
+The rear serial-bus controller board, pins and connectors are omitted in both
+web models. The printed base, servo housings and bracket remain intact.
+The full model retains the source surfaces of every included component except
+one degenerate face. No decimation is applied. The export checks the complete
 triangle coordinates and winding before and after calculating crease normals.
 Concealed motor internals, flexible wiring and small electronic details are
 omitted. Smooth normals follow rounded CAD surfaces; sharp edges stay split.
@@ -23,8 +25,8 @@ Positions are millimetres relative to each pivot; the scene uses one unit per
 `so101.bin` stores each group as float32 positions, normalized int16 normals,
 and uint16 triangle indices, padded to a four-byte boundary. `so101.json` records
 offsets, counts, joint hierarchy, source fingerprint and component assignments.
-The binary is 6,013,108 bytes. Browsers with `DecompressionStream` load the
-losslessly compressed `so101.bin.gz` (3,474,136 bytes); other browsers load the
+The binary is 5,109,196 bytes. Browsers with `DecompressionStream` load the
+losslessly compressed `so101.bin.gz` (3,160,750 bytes). Other browsers load the
 same uncompressed geometry. Everything loads from this repository, with no
 remote model service.
 

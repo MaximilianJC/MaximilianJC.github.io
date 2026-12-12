@@ -68,6 +68,10 @@ meshes={}; kept=[]
 for component in range(count):
     if component in omitted: continue
     faces=f[c==component]; pts=v[np.unique(faces)]
+    # The rear serial-bus board, connectors and pins sit entirely beyond
+    # Y=54 mm. Keep the actual printed base and its integral bracket.
+    if pts[:,1].min()>54 and pts[:,2].max()<80:
+        continue
     size=np.ptp(pts,axis=0)
     if component not in assigned and size.max()<4: continue
     center=(pts.min(0)+pts.max(0))/2

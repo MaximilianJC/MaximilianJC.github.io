@@ -10,8 +10,8 @@ export async function createRobot(THREE, load = fetch) {
   try {
     const compressed = typeof DecompressionStream !== 'undefined';
     const [manifestResponse, binaryResponse] = await Promise.all([
-      load(new URL('so101.json?v=cad-3', baseURL), { signal: controller.signal }),
-      load(new URL(`so101.bin${compressed ? '.gz' : ''}?v=cad-3`, baseURL), { signal: controller.signal }),
+      load(new URL('so101.json?v=cad-4', baseURL), { signal: controller.signal }),
+      load(new URL(`so101.bin${compressed ? '.gz' : ''}?v=cad-4`, baseURL), { signal: controller.signal }),
     ]);
     if (!manifestResponse.ok || !binaryResponse.ok) throw new Error('Robot asset unavailable');
     const body = compressed ? new Response(binaryResponse.body.pipeThrough(new DecompressionStream('gzip'))) : binaryResponse;
