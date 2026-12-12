@@ -297,7 +297,7 @@ h1, h2 { font: 500 1.15em/1.16 var(--display); letter-spacing: -.029em; }
   grid-template-rows: auto minmax(clamp(287px, 23vw, 440px), 1fr) auto auto;
 }
 .identity { padding: clamp(30px, 5.6svh, 84px) 0 clamp(30px, 5svh, 72px); }
-.identity h1 { font-size: min(4.85vw, 87px); }
+.identity h1 { font-size: min(4.5vw, 81px); }
 .identity p {
   margin-top: clamp(12px, 2.3svh, 26px);
   display: flex; align-items: center;
@@ -307,6 +307,8 @@ h1, h2 { font: 500 1.15em/1.16 var(--display); letter-spacing: -.029em; }
 .identity p span { display: inline-flex; align-items: center; white-space: pre; }
 .identity p span::before { content: ''; margin: 0 1.04em; height: 1em; width: 1px; background: var(--line-2); }
 .identity b { font-weight: 400; }
+.identity .degree { margin-right: .25em; white-space: nowrap; }
+.identity .degree em { font-style: normal; }
 .projects, .project, .demo, .research { position: relative; }
 .projects {
   display: grid;
@@ -420,7 +422,7 @@ footer a { white-space: nowrap; display: inline-flex; min-height: clamp(46px,6sv
 }
 @media (min-width: 701px) and (max-height: 740px) {
   .identity { padding: 3.8svh 0; }
-  .identity h1 { font-size: min(4.5vw, 8svh); }
+  .identity h1 { font-size: min(4.2vw, 7.45svh); }
   .identity p { margin-top: 1.5svh; }
   .overview { grid-template-rows: auto minmax(255px, 1fr) auto auto; }
   .audience { padding: 2.8svh 0; }
@@ -442,14 +444,14 @@ footer a { white-space: nowrap; display: inline-flex; min-height: clamp(46px,6sv
   .strip nav > a { padding-inline: 12px; }
   .overview { grid-template-rows: auto minmax(357px, 1fr) auto auto; }
   .identity { padding: 3.4svh 0 3svh; }
-  .identity h1 { font-size: min(8.15vw,6.2svh); }
+  .identity h1 { font-size: min(7.6vw,5.8svh); }
   .identity h1 span { display: block; }
   .identity p { font-size: clamp(13px,3.8vw,20px); flex-wrap: wrap; line-height: 1.48; margin-top: 12px; }
   .identity p::before { content: ''; order: 1; width: 100%; }
-  .identity p span { order: 2; }
-  .identity p span:first-child::before { display: none; }
+  .identity p span, .identity .degree { order: 2; }
+  .identity .degree { margin-right: 0; }
+  .identity .degree em { display: none; }
   .identity p span::before { margin: 0 .7em; }
-  .identity p span:last-child { white-space: pre; }
   .projects { grid-template-columns: 1fr; grid-template-rows: repeat(3,minmax(0,1fr)); }
   .project { grid-template: 1fr / 52% 43% 5%; align-items: center; padding: 0; background: radial-gradient(ellipse at 70% 50%, #ffffff06, transparent 70%); }
   .project + .project { border: 0; border-top: 1px solid var(--line-2); }
@@ -508,7 +510,7 @@ footer a { white-space: nowrap; display: inline-flex; min-height: clamp(46px,6sv
 @media (min-width: 560px) and (max-height: 570px) and (orientation: landscape) {
   :root { --strip: 44px; --pad: 3vw; }
   .identity { padding: clamp(8px,2.7svh,16px) 0; }
-  .identity h1 { font-size: min(4vw,7.2svh); }
+  .identity h1 { font-size: min(3.72vw,6.7svh); }
   .identity p { margin-top: 4px; font-size: clamp(12px,1.7vw,15px); }
   .overview { grid-template-rows: auto minmax(154px, 1fr) auto 0; height: calc(100svh - var(--strip)); }
   .project { padding: 10px 0 4px; --inset: 1.65vw; }
@@ -538,7 +540,7 @@ footer a { white-space: nowrap; display: inline-flex; min-height: clamp(46px,6sv
 }
 @media (max-width: 700px) and (max-height: 770px) and (orientation: portrait) {
   .identity { padding: 2.3svh 0; }
-  .identity h1 { font-size: min(8.15vw,5.4svh); }
+  .identity h1 { font-size: min(7.6vw,5.05svh); }
   .identity p { font-size: clamp(13px,3.8vw,16px); }
   .project h2 { font-size: clamp(13px,3.88vw,19px); }
   .overview { grid-template-rows: auto minmax(43svh,1fr) auto auto; }
@@ -546,7 +548,7 @@ footer a { white-space: nowrap; display: inline-flex; min-height: clamp(46px,6sv
   .reach-total strong { font-size: 24px; }
 }
 @media (max-height: 610px) and (orientation: portrait) {
-  .identity h1 { font-size: min(6vw, 4.5svh); }
+  .identity h1 { font-size: min(5.6vw, 4.2svh); }
   .identity { padding: 9px 0; }
   .identity p { margin-top: 5px; font-size: 13px; }
   .ledger-row { padding-block: 4px; }

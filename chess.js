@@ -213,7 +213,7 @@ async function init() {
     let floatClock = 0, idleBlend = 0, lastScrollAt = performance.now();
     let pointerInside = false, hovered = -1;
     let pointerX = 0, pointerY = 0, viewportRect;
-    let covered = document.body.classList.contains('splash-active');
+    let covered = document.body.classList.contains('modal-open');
     const hoverLevels = new Float32Array(PIECES.length);
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -485,3 +485,34 @@ const preload = new IntersectionObserver(entries => {
   init();
 }, { rootMargin: '800px 0px' });
 preload.observe(section);
+
+// The link also works without scripting. No video source is assigned
+// until a visitor opens the player. The existing scene pauses underneath.
+function setupComparison() {
+  const dialog = document.querySelector('.act-player');
+  const video = dialog.querySelector('video');
+  if (!dialog.showModal) return;
+  for (const link of document.querySelectorAll('[data-preview]')) {
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
+      event.preventDefault();
+      if (!video.hasAttribute('src')) video.src = link.href;
+      document.body.classList.add('modal-open');
+      dialog.showModal();
+      video.currentTime = 0;
+      video.play().catch(() => { /* Native controls remain usable if playback needs a second tap. */ });
+    });
+  }
+  dialog.querySelector('button').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    video.pause();
+    document.body.classList.remove('modal-open');
+  });
+  window.addEventListener('pagehide', () => {
+    if (dialog.open) dialog.close();
+  });
+}
+setupComparison();

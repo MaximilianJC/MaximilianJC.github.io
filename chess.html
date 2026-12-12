@@ -7,11 +7,11 @@
 <meta name="description" content="Training a LeRobot SO-101 to move pieces on a physical chessboard using 400 demonstrations and ACT.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 fill=%22%23111110%22/><text x=%2250%25%22 y=%2260%25%22 font-size=%2258%22 font-family=%22monospace%22 text-anchor=%22middle%22 fill=%22%23ff5a1f%22>M</text></svg>">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <link rel="preload" href="assets/fonts/panchang-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css?v=4">
-<link rel="stylesheet" href="chess.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="chess.css?v=5">
 </head>
 <body class="chess-page">
 <div class="field" aria-hidden="true"></div>
@@ -55,6 +55,7 @@
       <div class="chess-footer">
         <span class="chess-scroll-hint">The original chess set</span>
         <div class="chess-progress" aria-hidden="true"><i></i></div>
+        <a href="assets/chess/act-comparison.mp4" class="preview-link" data-preview aria-haspopup="dialog">Dataset preview</a>
         <a href="#work" class="chess-skip">Project log <span aria-hidden="true">↘</span></a>
       </div>
       <p class="chess-status" role="status"></p>
@@ -63,13 +64,17 @@
 
   <section id="work" class="log" aria-labelledby="log">
     <h2 id="log">Project log</h2>
-    <div class="log-entry">
+    <div class="log-entry act-update">
       <span class="log-date">Now</span>
       <div>
         <h3>Three ACT policies ready to test</h3>
         <p>We recorded 400 demonstrations on the board and augmented the data to fine-tune our Action Chunking Transformer (ACT). Next we’ll compare the three trained policies on the SO-101.</p>
         <p>We also picked up an Intel RealSense D435i. We’re still deciding how to use it.</p>
       </div>
+      <a class="preview-thumb" data-preview href="assets/chess/act-comparison.mp4" aria-label="Play preview of the three ACT training datasets" aria-haspopup="dialog">
+        <img src="assets/chess/act-comparison.webp" width="432" height="768" loading="lazy" decoding="async" alt="The same pawn move with a 3D box, a piece outline and square markers only.">
+        <span class="clip-label">Preview <time datetime="PT10.5S">10.5 s</time></span>
+      </a>
     </div>
     <a class="log-entry" href="https://www.instagram.com/reel/DezQx9fMhCl/" target="_blank" rel="noopener">
       <time datetime="2026-10-22">22 Oct 2026</time>
@@ -95,7 +100,15 @@
     <footer><a href="index.html#projects">← All projects</a><a href="privacy.html">Privacy</a></footer>
   </section>
 </main>
+<dialog class="act-player" aria-labelledby="preview-title" aria-describedby="preview-description">
+  <header>
+    <h2 id="preview-title">Dataset preview</h2>
+    <button type="button" aria-label="Close preview" autofocus>×</button>
+  </header>
+  <video controls playsinline preload="none" width="720" height="1280" aria-describedby="preview-description"></video>
+  <p id="preview-description" hidden>A pawn moves from e2 to e3. Each row shows the overhead and wrist cameras. The top row adds a 3D box, the middle row outlines the piece and the bottom row marks only the squares. Silent video.</p>
+</dialog>
 <script src="script.js?v=4"></script>
-<script type="module" src="chess.js?v=4"></script>
+<script type="module" src="chess.js?v=5"></script>
 </body>
 </html>

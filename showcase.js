@@ -14,7 +14,7 @@ const finish = (color, roughness = .42, metalness = .18) =>
 async function packed(name) {
   const base = new URL('./assets/showcase/', import.meta.url);
   const [meta, payload] = await Promise.all(['.json', '.bin.gz'].map(suffix =>
-    fetch(new URL(name + suffix, base)).then(response => {
+    fetch(new URL(name + suffix + (name === 'leg' ? '?v=2' : ''), base)).then(response => {
       if (!response.ok) throw new Error('Missing ' + name + suffix);
       return response;
     })));
@@ -111,6 +111,49 @@ async function chessView(arm, pieces) {
   return view;
 }
 
+// Fine helical triangles shimmer when the pitch is smaller than a pixel.
+// Filter one turn of the thread as relief around a smooth circular shaft.
+function addThreads(links, threads) {
+  const size = 64;
+  const normals = new Uint8Array(size * 4);
+  const surface = new Uint8Array(size * 4);
+  for (let i = 0; i < size; i++) {
+    const phase = (i + .5) * 2 * PI / size;
+    const slope = .68 * Math.sin(phase);
+    const value = Math.round(213 + 39 * Math.cos(phase));
+    normals.set([128, Math.round(128 + 127 * slope),
+      Math.round(128 + 127 * Math.sqrt(1 - slope*slope)), 255], i*4);
+    surface.set([value, value, value, 255], i*4);
+  }
+  function texture(pixels) {
+    const map = new T.DataTexture(pixels, 1, size);
+    map.wrapT = T.RepeatWrapping;
+    map.magFilter = T.LinearFilter;
+    map.minFilter = T.LinearMipmapLinearFilter;
+    map.generateMipmaps = true;
+    map.needsUpdate = true;
+    return map;
+  }
+  const steel = new T.MeshStandardMaterial({
+    color: 0xb5babe, metalness: .48, roughness: .4,
+    map: texture(surface), normalMap: texture(normals),
+  });
+  const up = new T.Vector3(0,1,0);
+  for (const { joint, center, axis, length } of threads) {
+    const geometry = new T.CylinderGeometry(2.43, 2.43, length, 32);
+    const { uv, normal } = geometry.attributes;
+    for (let i = 0; i < uv.count; i++) {
+      // M5 × 0.8. The end faces are flat.
+      const turn = uv.getY(i) * length / .8 - uv.getX(i);
+      uv.setY(i, Math.abs(normal.getY(i)) > .5 ? 0 : turn);
+    }
+    const shaft = new T.Mesh(geometry, steel);
+    shaft.position.set(...center);
+    shaft.quaternion.setFromUnitVectors(up, new T.Vector3(...axis).normalize());
+    links.get(joint).add(shaft);
+  }
+}
+
 async function legView() {
   const { data, geometryFor } = await packed('leg');
   const view = stage(308, 257, [-302, 70, 650], [-15,-80,0]);
@@ -130,6 +173,7 @@ async function legView() {
     }
     links.get(joint).add(new T.Mesh(geometryFor(part), materials.get(material)));
   }
+  addThreads(links, data.threads);
   view.update = t => {
     const pose = legPose(t / 2.65);
     for (const [id, [origin, to, rotation]] of Object.entries(pose.transforms)) {

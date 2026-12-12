@@ -41,6 +41,24 @@ for (const name of ['leg','arm']) {
   const data = JSON.parse(await readFile(new URL(name+'.json',base)));
   const bytes = gunzipSync(await readFile(new URL(name+'.bin.gz',base)));
   assert.equal(bytes.length, data.bytes);
+  if (name==='leg') {
+    const rods = data.threads.filter(t => t.joint===41 || t.joint===42);
+    assert.deepEqual(rods.map(t => t.length),[33,92]);
+    for (const thread of data.threads) near(Math.hypot(...thread.axis),1);
+    // The front rim of the knee screw collapsed to a square in the first export.
+    const cap = data.groups.find(g => g.joint===30 && g.material==='dae0e6');
+    const rim = new Set(), socket = new Set();
+    for (let i=0; i<cap.vertices; i++) {
+      const offset = cap.offset + i*6;
+      if (bytes.readInt16LE(offset+4)!==3200) continue;
+      const x = bytes.readInt16LE(offset)/100, y = bytes.readInt16LE(offset+2)/100;
+      const radius = Math.hypot(x-85.80022,y+97.66434);
+      if (Math.abs(radius-3.5)<.02) rim.add(x+','+y);
+      if (Math.abs(radius-1.2)<.06) socket.add(x+','+y);
+    }
+    assert.ok(rim.size>=14,'Keep all 14 unique points of the CAD rim');
+    assert.equal(socket.size,6,'Keep the hex socket in the knee screw head');
+  }
   let faces=0;
   for (const {vertices,offset,indices} of data.groups) {
     const start = offset + 9*vertices + vertices%2;
