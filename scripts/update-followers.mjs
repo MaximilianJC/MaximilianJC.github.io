@@ -88,10 +88,10 @@ export async function syncFollowers(previous, jobs, checkedAt = new Date().toISO
   return data;
 }
 
-// Keep the full-snapshot time accurate. A supplemental check only updates
-// Instagram, and an unchanged response need not trigger another Pages build.
-export function instagramSnapshot(previous, result) {
-  if (result.instagram === previous.instagram &&
+// Keep the daily snapshot time intact. Record explicit checks even when the
+// count is unchanged, but avoid redundant Pages builds from scheduled polls.
+export function instagramSnapshot(previous, result, recordCheck = false) {
+  if (!recordCheck && result.instagram === previous.instagram &&
       result.platforms.instagram.status === previous.platforms?.instagram?.status) return previous;
   return { ...previous, instagram: result.instagram, platforms: result.platforms };
 }
@@ -110,7 +110,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     );
   }
   const result = await syncFollowers(previous, jobs);
-  const data = instagramOnly ? instagramSnapshot(previous, result) : result;
+  const requested = ["push", "workflow_dispatch"].includes(process.env.GITHUB_EVENT_NAME);
+  const data = instagramOnly ? instagramSnapshot(previous, result, requested) : result;
   if (data !== previous) writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
   // A failure from another platform's earlier run doesn't invalidate this check.
   if (jobs.some(([key]) => result.platforms[key].status === "error")) process.exitCode = 1;

@@ -139,9 +139,15 @@ test("Behold-only checks keep unrelated counts and the daily snapshot timestamp 
     instagram: 11958, youtube: 160, tiktok: 7983, checkedAt: oldTime,
     platforms: { instagram: { status: "ok", lastSuccessAt: oldTime }, youtube: { status: "ok" } },
   };
-  const refresh = async n => instagramSnapshot(old,
-    await syncFollowers(old, [["instagram", async () => n]], checkTime, quiet));
+  const refresh = async (n, recordCheck) => instagramSnapshot(old,
+    await syncFollowers(old, [["instagram", async () => n]], checkTime, quiet), recordCheck);
   assert.equal(await refresh(11958), old);
+  const confirmed = await refresh(11958, true);
+  assert.equal(confirmed.instagram, old.instagram);
+  assert.equal(confirmed.platforms.instagram.checkedAt, checkTime);
+  assert.equal(confirmed.platforms.instagram.lastSuccessAt, checkTime);
+  assert.equal(confirmed.checkedAt, oldTime);
+  assert.deepEqual(confirmed.platforms.youtube, old.platforms.youtube);
   const fresh = await refresh(12010);
   assert.equal(fresh.instagram, 12010);
   assert.equal(fresh.platforms.instagram.lastSuccessAt, checkTime);
