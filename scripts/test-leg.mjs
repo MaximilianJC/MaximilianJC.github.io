@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { legPose } from '../leg-motion.mjs';
+import { createWalk } from '../leg-cycle.mjs';
 
 const distance = ([x,y],[u,v]) => Math.hypot(x-u,y-v);
 const near = (a,b,tolerance=.0001) => assert.ok(Math.abs(a-b) < tolerance, `${a} vs ${b}`);
@@ -36,6 +37,39 @@ for (let i=0; i<=2000; i++) {
   last=pose;
 }
 assert.deepEqual(last,legPose(0));
+
+// Test the longer project-page loop separately from the original preview.
+const walk = createWalk();
+const rear = legPose(0, 70);
+near(rear.foot[1], -48);
+near(legPose(.21, 70).foot[0], 178);
+near(legPose(.42, 70).foot[1], 22);
+assert.deepEqual(legPose(1, 70), rear);
+for (let i=0; i<2000; i++) {
+  const phase = i / 2000;
+  const pose = legPose(phase, 70);
+  assert.ok(pose.hip >= 30 && pose.hip <= 75 && pose.knee >= 59 && pose.knee <= 90);
+  if (phase >= .42) near(pose.foot[0], 194);
+  near(distance(pose.B,pose.C),71);
+  near(distance(pose.E,pose.F),130);
+  for (const [axis, id] of [['hip',10],['horn',40]]) {
+    // Both readings follow their CAD shafts, even as the knee linkage folds.
+    near(pose[axis] - rear[axis], (pose.transforms[id][2] - rear.transforms[id][2]) * 180/Math.PI);
+    const seek = walk[axis].seek(pose[axis], phase);
+    near(legPose(seek, 70)[axis], pose[axis], .001);
+    const delta = Math.abs(seek - phase);
+    near(Math.min(delta, 1-delta), 0, .002);
+  }
+}
+for (const [key, track] of Object.entries(walk)) {
+  for (const branch of [.2, .7]) {
+    for (let n=0; n<=100; n++) {
+      const wanted = track.min + n * (track.max - track.min) / 100;
+      near(legPose(track.seek(wanted, branch), 70)[key], wanted, .001);
+    }
+  }
+}
+
 for (const name of ['leg','arm']) {
   const base = new URL('../assets/showcase/', import.meta.url);
   const data = JSON.parse(await readFile(new URL(name+'.json',base)));

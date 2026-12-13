@@ -4,7 +4,7 @@ import { createRobotRig } from './robot.js?v=9';
 import { chessPieces, createChessSet } from './chess-render.mjs?v=4';
 import { piecePose, floatOffset } from './chess-motion.mjs?v=motion-3';
 import { robotPose } from './robot-motion.mjs?v=motion-3';
-import { legPose } from './leg-motion.mjs';
+import { legPose } from './leg-motion.mjs?v=12';
 import { orbit } from './project-orbit.mjs?v=11';
 
 import { packed } from './cad.mjs?v=9';
@@ -190,8 +190,7 @@ async function legView() {
   // Project the contact patch onto the ground under the simulated foot.
   const contact = floorShadow(view, 112, 82, -216.5);
   contact.position.z = 14;
-  view.update = t => {
-    const pose = legPose(t / 2.65);
+  view.update = (t, pose = legPose(t / 2.65)) => {
     const lift = (194 - pose.foot[0]) / 16;
     contact.position.x = pose.foot[1] + 2.5;
     contact.scale.setScalar(1 + .4 * lift);
@@ -325,8 +324,8 @@ function start() {
   const entries = Array.from(document.querySelectorAll('[data-model]'), element => ({
     element, name: element.dataset.model, card: element.closest('.project'),
   }));
-  let host, raf = 0, last = 0, seconds = 0, paused = motion.matches;
-  let height, visible = true, lost = false, sizing = true, lastOutput = -1;
+  let host, raf = 0, last = 0, seconds = 0, walk;
+  let height, visible = true, lost = false, sizing = true;
   let quality = 1, cost = 16, samples = 0;
   let warming = false, inspection = 0;
 
@@ -381,12 +380,11 @@ function start() {
     }
     sizing = false;
   }
-  const input = scrub?.querySelector('input');
-  const output = scrub?.querySelector('output');
   function render(now) {
     raf = 0;
     if (sizing) measure();
     if (sizing) return;
+    const paused = walk ? !walk.playing : motion.matches;
     const dt = last ? Math.min((now-last)/1000, .12) : 0;
     if (!paused && last && now-last < 125) {
       cost += (now-last-cost)*.06;
@@ -409,14 +407,7 @@ function start() {
       if (w<1 || h<1) continue;
       const yaw = card && !paused ? Math.sin(seconds * .36) * .08 : inspection;
       view.fit(w/h, 1, yaw);
-      const pose = view.update(seconds);
-      if (scrub && pose && (lastOutput<0 || paused || now-lastOutput>65)) {
-        const progress = seconds/2.65 % 1;
-        if (!paused) input.value = Math.round(progress*1000);
-        input.setAttribute('aria-valuetext', Math.round(input.value/10) + '%');
-        output.value = 'Hip ' + pose.hip.toFixed(1) + '° / Knee ' + pose.knee.toFixed(1) + '°';
-        lastOutput = now;
-      }
+      view.update(seconds, walk?.update(dt));
       renderer.setViewport(x,y,w,h);
       renderer.setScissor(x,y,w,h);
       renderer.render(view.scene, view.camera);
@@ -447,23 +438,12 @@ function start() {
     if (document.body.classList.contains('modal-open')) { cancelAnimationFrame(raf); raf = 0; }
     else schedule();
   });
-  let resume;
-  function followPreference() {
-    paused = motion.matches;
+  function wake() {
     last = 0;
     schedule();
   }
-  motion.addEventListener('change', followPreference);
-  input?.addEventListener('input', () => {
-    clearTimeout(resume);
-    seconds = Number(input.value) * 2.65 / 1000;
-    paused = true;
-    schedule();
-  });
-  input?.addEventListener('change', () => {
-    clearTimeout(resume);
-    resume = setTimeout(followPreference, 1800);
-  });
+  motion.addEventListener('change', wake);
+  window.addEventListener('pageshow', wake);
   // Keep the arm moving while the intro fades. The cards already have
   // rendered posters underneath, so the canvas can move after the fade.
   document.addEventListener('introend', () => setTimeout(setHost, 500), { once: true });
@@ -494,7 +474,7 @@ function start() {
   canvas.addEventListener('webglcontextrestored', () => {
     lost = false;
     warming = host === wave;
-    if (scrub) scrub.hidden = false;
+    if (walk) scrub.hidden = false;
     resize();
   });
   const arm = wave && packed('arm');
@@ -506,8 +486,16 @@ function start() {
   };
   for (const slot of entries) {
     if (slot.name === 'wave' && !playingIntro()) continue;
-    Promise.resolve().then(models[slot.name]).then(view => {
+    Promise.resolve().then(models[slot.name]).then(async view => {
       if (slot.name === 'wave' && host !== wave) return;
+      if (scrub) {
+        try {
+          const { legControls } = await import('./leg-cycle.mjs?v=12');
+          walk = legControls(scrub, motion, wake);
+        } catch (error) {
+          console.warn('Using the preview gait without controls.', error);
+        }
+      }
       illuminate(view, environment);
       slot.view = view;
       if (!slot.card && slot.name !== 'wave') {
@@ -515,7 +503,7 @@ function start() {
         slot.element.setAttribute('aria-label', slot.element.querySelector('img').alt || 'Sim-to-Real');
         inspectModel(slot.element, angle => { inspection = angle; schedule(); });
       }
-      if (scrub) scrub.hidden = false;
+      if (walk && !lost) scrub.hidden = false;
       resize();
     }).catch(error => console.warn('Static preview for ' + slot.name, error));
   }

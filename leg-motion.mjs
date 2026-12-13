@@ -18,14 +18,15 @@ function intersection(from, to, r, s) {
   return add(from, polar(r, angle(v) - a));
 }
 
-export function legPose(phase) {
-  // 60 mm demonstration. Swing through the lifted midpoint, then return
-  // along the floor. The sinusoidal velocity joins at both contacts.
+export function legPose(phase, travel = 60) {
+  // Both the reference step (60 mm) and the looping demo (70 mm) start
+  // at -48 mm. The sinusoidal velocity joins at both ground contacts.
   const t = phase - Math.floor(phase);
   const swing = t < .42;
   const u = swing ? t / .42 : (t - .42) / .58;
   const stride = Math.cos(Math.PI * u);
-  const foot = [194 - (swing ? 16 * (1 - stride*stride) : 0), -18 + (swing ? -30 : 30) * stride];
+  const foot = [194 - (swing ? 16 * (1 - stride*stride) : 0),
+    -48 + travel / 2 * (1 + (swing ? -stride : stride))];
   const knee = Math.acos((foot[0]**2 + foot[1]**2 - 130**2 - 108**2) / (2 * 130 * 108));
   const thigh = angle(foot) - Math.atan2(108 * Math.sin(knee), 130 + 108 * Math.cos(knee));
   const shin = thigh + knee;
@@ -43,5 +44,8 @@ export function legPose(phase) {
     41: [C0, C, angle(sub(B, C)) - angle(sub(B0, C0))],
     42: [E0, E, angle(sub(F, E)) - angle(sub(F0, E0))],
   };
-  return { hip: thigh / rad + 90, knee: knee / rad, foot, transforms, A, B, C, D, E, F };
+  // CAD angles relative to the horizontal. The second servo turns AB,
+  // while knee is the resulting joint flexion after both tie rods.
+  const horn = angle(sub(B, A)) / rad - 90;
+  return { hip: thigh / rad + 90, horn, knee: knee / rad, foot, transforms, A, B, C, D, E, F };
 }

@@ -9,8 +9,9 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <link rel="preload" href="assets/fonts/panchang-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="leg-cycle.mjs?v=12">
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body class="quad-page">
 <div class="field" aria-hidden="true"></div>
@@ -34,14 +35,22 @@
     <div class="model leg" data-model="leg">
         <img src="assets/showcase/leg.webp?v=9" alt="A red quadruped leg with three servos and two mechanical linkages.">
       </div>
-    <div class="scrub" hidden>
-      <label for="phase">Step cycle</label>
-      <input id="phase" type="range" min="0" max="1000" value="0" aria-label="Step cycle position">
-      <output id="angles" for="phase" aria-live="off"></output>
+    <div class="scrub" role="group" aria-label="Step cycle. Drag either servo to move through the step." hidden>
+      <div class="drive">
+        <label for="hip">Hip servo</label>
+        <output for="hip" aria-live="off"></output>
+        <input id="hip" data-axis="hip" type="range" step="0.1" aria-description="Thigh angle below horizontal. Adjust to move both servos along the walking path.">
+      </div>
+      <div class="drive">
+        <label for="knee">Knee servo</label>
+        <output for="knee" aria-live="off"></output>
+        <input id="knee" data-axis="horn" type="range" step="0.1" aria-description="Servo horn angle above horizontal. Adjust to move both servos along the walking path.">
+      </div>
+      <button type="button" hidden>Run loop</button>
     </div>
   </section>
 </main>
 <script src="script.js?v=10"></script>
-<script type="module" src="showcase.js?v=11"></script>
+<script type="module" src="showcase.js?v=12"></script>
 </body>
 </html>
