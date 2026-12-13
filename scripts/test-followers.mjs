@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
-import { instagramCount, tiktokCount, syncFollowers, validateCount } from "./update-followers.mjs";
+import { instagramSnapshot, instagramCount, tiktokCount, syncFollowers, validateCount } from "./update-followers.mjs";
 
 const oldTime = "2026-10-30T02:25:10.601Z";
 const checkTime = "2026-11-03T03:50:44.473Z";
@@ -132,4 +132,26 @@ test("a missing count cannot silently become zero or a misleading total", async 
   assert.equal(rows[1].querySelector("[data-count]").textContent, "—");
   assert.equal(rows[2].querySelector("[data-count]").textContent, "160");
   assert.match(elements["reach-updated"].textContent, /Could not refresh: tiktok/);
+});
+
+test("Behold-only checks keep unrelated counts and the daily snapshot timestamp intact", async () => {
+  const old = {
+    instagram: 11958, youtube: 160, tiktok: 7983, checkedAt: oldTime,
+    platforms: { instagram: { status: "ok", lastSuccessAt: oldTime }, youtube: { status: "ok" } },
+  };
+  const refresh = async n => instagramSnapshot(old,
+    await syncFollowers(old, [["instagram", async () => n]], checkTime, quiet));
+  assert.equal(await refresh(11958), old);
+  const fresh = await refresh(12010);
+  assert.equal(fresh.instagram, 12010);
+  assert.equal(fresh.platforms.instagram.lastSuccessAt, checkTime);
+  assert.equal(fresh.checkedAt, oldTime);
+  assert.equal(fresh.tiktok, old.tiktok);
+  assert.equal(fresh.youtube, old.youtube);
+  assert.deepEqual(fresh.platforms.youtube, old.platforms.youtube);
+  const failed = await refresh(null);
+  assert.equal(failed.instagram, old.instagram);
+  assert.equal(failed.platforms.instagram.status, "error");
+  assert.equal(failed.platforms.instagram.lastSuccessAt, oldTime);
+  assert.equal(failed.platforms.instagram.checkedAt, checkTime);
 });

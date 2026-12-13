@@ -4,11 +4,27 @@ on:
   # 23:59 Berlin time. Cron only speaks UTC and ignores daylight saving, so both
   # candidate times are scheduled and the gate below lets through only the one
   # that matches Berlin's current offset (21:59 UTC in summer, 22:59 in winter).
-  # GitHub may start scheduled runs a few minutes late under load.
+  # The free Behold feed refreshes on its own daily cycle. Also check for
+  # a new Instagram value between full runs, without polling TikTok again.
   schedule:
     - cron: "59 21 * * *"
     - cron: "59 22 * * *"
+    - cron: "17 4,10,16 * * *"
   workflow_dispatch:
+    inputs:
+      instagram_only:
+        description: "Only check the Instagram feed"
+        type: boolean
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/update-followers.yml"
+      - "scripts/update-followers.mjs"
+
+concurrency:
+  group: portfolio-follower-sync
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -30,11 +46,17 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - name: Gate to 23:59 Berlin time
+      - name: Select a full or Instagram-only check
         id: gate
         env:
           SCHEDULE: ${{ github.event.schedule }}
+          INSTAGRAM_ONLY: ${{ github.event_name == 'push' || inputs.instagram_only || github.event.schedule == '17 4,10,16 * * *' }}
         run: |
+          if [[ "$INSTAGRAM_ONLY" == "true" ]]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+            echo "instagram_only=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           offset=$(TZ=Europe/Berlin date +%z)
           case "$SCHEDULE|$offset" in
             "59 21 * * *|+0200"|"59 22 * * *|+0100"|"|"*) echo "go=true" >> "$GITHUB_OUTPUT" ;;
@@ -52,7 +74,8 @@ jobs:
         id: refresh
         if: steps.gate.outputs.go == 'true'
         env:
-          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          INSTAGRAM_ONLY: ${{ steps.gate.outputs.instagram_only }}
+          YOUTUBE_API_KEY: ${{ steps.gate.outputs.instagram_only != 'true' && secrets.YOUTUBE_API_KEY || '' }}
           BEHOLD_FEED_URL: ${{ secrets.BEHOLD_FEED_URL }}
       - name: Commit updated follower count
         if: ${{ !cancelled() && (steps.refresh.outcome == 'success' || steps.refresh.outcome == 'failure') }}
@@ -60,5 +83,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/followers.json
-          git diff --staged --quiet || git commit -m "chore: check social follower counts"
-          git push
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: check social follower counts"
+            git push
+          fi

@@ -26,7 +26,7 @@ async function getBeholdFeed(feedUrl) {
   if (!feedUrl) {
     throw new Error("BEHOLD_FEED_URL not set — see setup steps in .github/workflows/update-followers.yml, or edit data/followers.json manually");
   }
-  const res = await fetch(feedUrl, { signal: AbortSignal.timeout(20000) });
+  const res = await fetch(feedUrl, { cache: "no-cache", signal: AbortSignal.timeout(20000) });
   if (!res.ok) throw new Error(`Behold request failed: ${res.status}`);
   return res.json();
 }
@@ -88,15 +88,30 @@ export async function syncFollowers(previous, jobs, checkedAt = new Date().toISO
   return data;
 }
 
+// Keep the full-snapshot time accurate. A supplemental check only updates
+// Instagram, and an unchanged response need not trigger another Pages build.
+export function instagramSnapshot(previous, result) {
+  if (result.instagram === previous.instagram &&
+      result.platforms.instagram.status === previous.platforms?.instagram?.status) return previous;
+  return { ...previous, instagram: result.instagram, platforms: result.platforms };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const path = new URL("../data/followers.json", import.meta.url);
   const previous = JSON.parse(readFileSync(path, "utf-8"));
-  const data = await syncFollowers(previous, [
-    ["youtube", () => getYoutubeSubscribers("@mxjclabs", process.env.YOUTUBE_API_KEY)],
-    ["tiktok", () => getTiktokFollowers("mxjc.labs")],
+  const instagramOnly = process.env.INSTAGRAM_ONLY === "true";
+  const jobs = [
     ["instagram", async () => instagramCount(await getBeholdFeed(process.env.BEHOLD_FEED_URL))],
-  ]);
-  writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
-  // Persist successful platforms and failure metadata before flagging the run.
-  if (Object.values(data.platforms).some(platform => platform.status === "error")) process.exitCode = 1;
+  ];
+  if (!instagramOnly) {
+    jobs.push(
+      ["youtube", () => getYoutubeSubscribers("@mxjclabs", process.env.YOUTUBE_API_KEY)],
+      ["tiktok", () => getTiktokFollowers("mxjc.labs")],
+    );
+  }
+  const result = await syncFollowers(previous, jobs);
+  const data = instagramOnly ? instagramSnapshot(previous, result) : result;
+  if (data !== previous) writeFileSync(path, JSON.stringify(data, null, 2) + "\n");
+  // A failure from another platform's earlier run doesn't invalidate this check.
+  if (jobs.some(([key]) => result.platforms[key].status === "error")) process.exitCode = 1;
 }
