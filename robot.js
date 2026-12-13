@@ -46,8 +46,8 @@ export function createRobotRig(THREE, data, geometryFor) {
     shell: new THREE.Color(palette.robot), quiet: new THREE.Color(palette.robotDim),
   }));
   const shell = new THREE.MeshStandardMaterial({ color: shellColour, roughness: 0.61, metalness: 0 });
-  const servo = new THREE.MeshStandardMaterial({ color: 0x202626, roughness: 0.36, metalness: 0.28 });
-  const metal = new THREE.MeshStandardMaterial({ color: 0x858d8b, roughness: 0.3, metalness: 0.7 });
+  const servo = new THREE.MeshStandardMaterial({ color: 0x2a2e30, roughness: 0.34, metalness: 0.34 });
+  const metal = new THREE.MeshStandardMaterial({ color: 0xa7acaf, roughness: 0.29, metalness: 0.76 });
   const materials = { shell, servo, metal };
   const pivots = data.joints.map(joint => new THREE.Vector3(...joint.pivot));
   const axes = data.joints.map(joint => new THREE.Vector3(...joint.axis).normalize());

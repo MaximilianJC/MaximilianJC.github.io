@@ -1,112 +1,135 @@
-// Distance alone decides the gesture, even if the visitor holds before lifting.
 export function swipeStep(dx, width) {
   const threshold = Math.min(32, Math.max(24, width * .08));
   return Math.abs(dx) >= threshold ? -Math.sign(dx) : 0;
 }
 
-export function dragYaw(dx, width) {
-  return -.62 * Math.tanh(dx / (width * .3));
+// A slot moves along one side of the ellipse. The centre never spins
+// with the gesture. Both previews and WebGL cameras use this projection.
+export function orbitPose(d) {
+  const edge = Math.min(1, Math.abs(d));
+  // Fit each silhouette inside its half of the stage at the crossing.
+  const scale = (1 - edge) * (1 - edge * .12);
+  return {
+    x: Math.sign(d) * .485 * (1 - scale),
+    y: -.30 * edge * edge,
+    scale,
+    label: Math.min(1, Math.max(0, (0.5 - edge) * 5)),
+  };
 }
 
 function createOrbit(stage) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const compact = matchMedia('(max-width: 700px), (max-width: 1024px) and (max-aspect-ratio: 4/5), (max-width: 960px) and (max-height: 540px)');
-  const controls = stage.querySelector('.orbit-controls');
   const cards = [...stage.querySelectorAll('.project')];
-  const orbit = { enabled: false, current: null, yaw: 0, changed: null, beforeChange: null };
+  const controls = document.querySelector('.selector');
+  const buttons = [...controls.querySelectorAll('.project-tabs button')];
   const requested = new URLSearchParams(location.search).get('project');
   const linked = cards.findIndex(card => card.getAttribute('href') === requested + '.html');
   const saved = history.state?.portfolioSlide;
-  let selected = cards[saved] ? saved : Math.max(0, linked);
+  const count = cards.length;
+  const wrap = i => (i % count + count) % count;
+  let index = cards[saved] ? saved : Math.max(0, linked);
   let manual = linked >= 0 || saved != null;
+  let position = index, target = index;
   let drag, timer, frame, hovering = false, inView = true, suppressClick = false;
-
-  const buttons = cards.map((card, i) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = card.querySelector('h2').textContent;
-    button.addEventListener('click', () => select(i));
-    controls.append(button);
-    return button;
-  });
+  const orbit = { poses: new Map(), changed: null };
 
   function autoplay() {
     clearTimeout(timer);
-    if (!orbit.enabled || manual || drag || hovering || !inView || document.hidden ||
-        motion.matches || document.body.classList.contains('splash-active')) return;
-    timer = setTimeout(() => select(selected + 1, true), 6500);
+    if (manual || drag || hovering || !inView || document.hidden || motion.matches ||
+        document.body.matches('.splash-active, .modal-open')) return;
+    timer = setTimeout(() => select(target + 1, true), 8500);
   }
   function remember() {
     manual = true;
     clearTimeout(timer);
-    history.replaceState({ ...history.state, portfolioSlide: selected }, '');
+    history.replaceState({ ...history.state, portfolioSlide: index }, '');
   }
-  function turn(yaw) {
-    orbit.yaw = yaw;
-    // Keep the static version interactive on devices without WebGL.
-    orbit.current.style.setProperty('--tilt', -yaw + 'rad');
-    orbit.changed?.();
-  }
-  function settle(from) {
-    cancelAnimationFrame(frame);
-    if (motion.matches || !from) return turn(0);
-    const start = performance.now();
-    function animate(now) {
-      const t = Math.max(0, Math.min(1, (now - start) / 420));
-      turn(from * (1 - t) ** 3);
-      if (t < 1) frame = requestAnimationFrame(animate);
-    }
-    turn(from);
-    frame = requestAnimationFrame(animate);
-  }
-  function paint() {
-    orbit.current = cards[selected];
+  function mark() {
+    const transfer = cards.includes(document.activeElement);
     cards.forEach((card, i) => {
-      const active = i === selected;
+      const active = i === index;
       card.inert = !active;
-      card.setAttribute('aria-label', buttons[i].textContent + ', ' + card.querySelector('.project-open').textContent.trim());
       card.classList.toggle('current', active);
       buttons[i].setAttribute('aria-pressed', String(active));
     });
+    if (transfer) cards[index].focus({ preventScroll: true });
   }
-  function select(index, automatic = false) {
-    const next = (index + cards.length) % cards.length;
-    const direction = (next - selected + cards.length) % cards.length === 1 ? 1 : -1;
-    const transfer = orbit.current === document.activeElement;
-    if (next !== selected) {
-      if (!motion.matches) orbit.beforeChange?.();
-      selected = next;
-      paint();
-      if (transfer) orbit.current.focus({ preventScroll: true });
-      settle(-direction * .42);
-    } else {
-      settle(orbit.yaw);
+  function draw(value) {
+    position = value;
+    cards.forEach((card, i) => {
+      const d = i - value - Math.round((i - value) / count) * count;
+      if (Math.abs(d) >= 1) {
+        orbit.poses.delete(card);
+        card.classList.remove('in-view');
+        return;
+      }
+      const pose = orbitPose(d);
+      orbit.poses.set(card, pose);
+      card.classList.add('in-view');
+      card.style.setProperty('--alpha', pose.label);
+      card.style.setProperty('--shift', d * 26 + 'px');
+      card.style.setProperty('--preview', 'translate3d(' + (100 * pose.x) + '%, ' + (100 * pose.y) + '%, 0) scale(' + pose.scale + ')');
+    });
+    orbit.changed?.();
+  }
+  function select(next, automatic = false, releaseSpeed = 0) {
+    cancelAnimationFrame(frame);
+    target = next;
+    index = wrap(next);
+    mark();
+    if (!automatic) remember();
+    const from = position;
+    const distance = next - from;
+    const duration = automatic ? 1000 : 210 + Math.min(Math.abs(distance), 1) * 405;
+    const start = performance.now();
+    const slope = distance ? Math.max(0, Math.min(2.5, releaseSpeed * duration / distance)) : 0;
+    function finish() {
+      frame = 0;
+      target = index;
+      draw(index);
+      autoplay();
     }
-    if (automatic) autoplay();
-    else remember();
+    if (motion.matches || Math.abs(distance) < .001) return finish();
+    function step(now) {
+      const t = Math.max(0, (now - start) / duration);
+      if (t >= 1) return finish();
+      const p = automatic ? t*t*t*(10 + t*(-15 + 6*t)) : t*t*(3-2*t) + slope*t*(1-t)*(1-t);
+      draw(from + p * distance);
+      frame = requestAnimationFrame(step);
+    }
+    frame = requestAnimationFrame(step);
+  }
+  function choose(i) {
+    select(i + count * Math.round((position - i) / count));
+  }
+  buttons.forEach((button, i) => button.addEventListener('click', () => choose(i)));
+  controls.querySelector('.previous').addEventListener('click', () => choose(wrap(index-1)));
+  controls.querySelector('.next').addEventListener('click', () => choose(wrap(index+1)));
+  const main = stage.parentElement;
+  main.addEventListener('keydown', e => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    e.preventDefault();
+    choose(wrap(index + (e.key === 'ArrowRight' ? 1 : -1)));
+    if (buttons.includes(e.target)) buttons[index].focus({ preventScroll: true });
+  });
+  main.addEventListener('focusin', e => {
+    if (e.target.matches(':focus-visible')) { manual = true; clearTimeout(timer); }
+  });
+  for (const element of [...stage.querySelectorAll('.project-copy'), controls]) {
+    element.addEventListener('pointerenter', e => {
+      if (e.pointerType === 'mouse') { hovering = true; clearTimeout(timer); }
+    });
+    element.addEventListener('pointerleave', e => {
+      if (e.pointerType === 'mouse') { hovering = false; autoplay(); }
+    });
   }
 
-  stage.addEventListener('keydown', e => {
-    if (!orbit.enabled || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-    e.preventDefault();
-    select(selected + (e.key === 'ArrowRight' ? 1 : -1));
-    if (controls.contains(e.target)) buttons[selected].focus({ preventScroll: true });
-  });
-  stage.addEventListener('focusin', () => {
-    if (orbit.enabled) { manual = true; clearTimeout(timer); }
-  });
-  stage.addEventListener('pointerenter', e => {
-    if (e.pointerType === 'mouse') { hovering = true; clearTimeout(timer); }
-  });
-  stage.addEventListener('pointerleave', e => {
-    if (e.pointerType === 'mouse') { hovering = false; autoplay(); }
-  });
-  stage.addEventListener('dragstart', e => { if (orbit.enabled) e.preventDefault(); });
+  stage.addEventListener('dragstart', e => e.preventDefault());
   stage.addEventListener('pointerdown', e => {
-    if (!orbit.enabled || !e.isPrimary || e.button !== 0 || drag) return;
+    if (!e.isPrimary || e.button !== 0 || drag) return;
     clearTimeout(timer);
     suppressClick = false;
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, width: stage.clientWidth };
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, width: cards[index].querySelector('.model').clientWidth };
   });
   stage.addEventListener('pointermove', e => {
     if (drag?.id !== e.pointerId) return;
@@ -117,54 +140,41 @@ function createOrbit(stage) {
       stage.setPointerCapture(e.pointerId);
       drag.horizontal = suppressClick = true;
       cancelAnimationFrame(frame);
+      drag.from = position;
+      drag.base = Math.round(position);
+      drag.time = e.timeStamp;
+      drag.last = e.clientX;
+      drag.speed = 0;
     }
-    if (!motion.matches) turn(dragYaw(dx, drag.width));
+    if (!motion.matches) {
+      const dt = Math.max(8, e.timeStamp - drag.time);
+      drag.speed = (drag.last - e.clientX) / (dt * drag.width * .78);
+      drag.time = e.timeStamp;
+      drag.last = e.clientX;
+      const next = drag.from - dx / (drag.width * .78);
+      draw(Math.min(drag.base + 1, Math.max(drag.base - 1, next)));
+    }
   });
   function release(e) {
-    if (drag?.id !== e.pointerId) return;
-    // The original link also loses implicit touch capture when the stage takes over.
-    if (e.type === 'lostpointercapture' && e.target !== stage) return;
-    const { horizontal, x, width } = drag;
+    if (drag?.id !== e.pointerId || (e.type === 'lostpointercapture' && e.target !== stage)) return;
+    const { horizontal, base, x, width, time, speed } = drag;
     drag = null;
-    if (horizontal) select(selected + (e.type === 'pointerup' ? swipeStep(e.clientX - x, width) : 0));
-    else autoplay();
+    if (!horizontal) return autoplay();
+    const delta = e.type === 'pointerup' ? swipeStep(e.clientX - x, width) : 0;
+    select(base + delta, false, e.timeStamp - time < 80 ? speed : 0);
   }
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(name, release);
   stage.addEventListener('click', e => {
-    if (!orbit.enabled) return;
     if (suppressClick && e.detail) {
       e.preventDefault();
-      e.stopPropagation();
       suppressClick = false;
     } else if (e.target.closest('.project')) remember();
   }, true);
-
-  function layout() {
-    cancelAnimationFrame(frame);
-    drag = null;
-    orbit.enabled = compact.matches;
-    stage.classList.toggle('orbit', orbit.enabled);
-    controls.hidden = !orbit.enabled;
-    if (orbit.enabled) {
-      paint();
-      turn(0);
-    } else {
-      for (const card of cards) {
-        card.inert = false;
-        card.removeAttribute('aria-label');
-        card.classList.remove('current');
-        card.style.removeProperty('--tilt');
-      }
-    }
-    stage.dispatchEvent(new Event('orbitlayout'));
-    autoplay();
-  }
   motion.addEventListener('change', () => {
-    if (orbit.enabled && motion.matches) settle(0);
+    if (motion.matches) select(target, true);
     autoplay();
   });
-  document.addEventListener('introend', autoplay);
-  document.addEventListener('visibilitychange', autoplay);
+  for (const name of ['introend','profilechange','visibilitychange']) document.addEventListener(name, autoplay);
   window.addEventListener('pageshow', autoplay);
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
@@ -172,10 +182,12 @@ function createOrbit(stage) {
       autoplay();
     }, { threshold: .35 }).observe(stage);
   }
-  compact.addEventListener('change', layout);
-  layout();
+  stage.classList.add('orbit');
+  controls.hidden = false;
+  mark();
+  draw(index);
+  autoplay();
   return orbit;
 }
-
 const stage = typeof document !== 'undefined' && document.querySelector('.projects');
 export const orbit = stage && createOrbit(stage);

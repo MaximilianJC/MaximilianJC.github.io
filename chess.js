@@ -1,3 +1,4 @@
+import { inspectModel } from './inspect-model.mjs?v=9';
 import { PIECES, piecePose, floatOffset, orbitPresence, ease } from './chess-motion.mjs?v=motion-3';
 import { PALETTES, paletteFromSearch, paletteURL } from './chess-palettes.mjs?v=studio-1';
 import { chessPieces, createChessSet, pixelRatioFor, frameDelta } from './chess-render.mjs?v=4';
@@ -50,9 +51,10 @@ async function init() {
   started = true;
   let renderer;
   try {
-    const [THREE, { createRobot }] = await Promise.all([
+    const [THREE, { createRobot, createRobotRig }, { packed }] = await Promise.all([
       import('./assets/vendor/three/three.module.min.js'),
-      import('./robot.js?v=6'),
+      import('./robot.js?v=9'),
+      import('./cad.mjs?v=9'),
     ]);
     const narrow = () => viewport.clientWidth < 800;
     renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
@@ -70,7 +72,9 @@ async function init() {
     scene.matrixAutoUpdate = false;
     // Load in parallel with the chess pieces; a robot asset failure still leaves
     // the existing chess experience usable.
-    const robotPromise = createRobot(THREE).catch(error => {
+    const robotPromise = ('DecompressionStream' in window
+      ? packed('arm').then(({data, geometryFor}) => createRobotRig(THREE, data, geometryFor))
+      : createRobot(THREE)).catch(error => {
       console.warn('The robot could not be loaded; keeping the chess study.', error);
       return null;
     });
@@ -218,13 +222,13 @@ async function init() {
       opponent: new THREE.Color(palette.opponent).multiplyScalar(key === 'original' ? .55 : 1),
       opponentDim: new THREE.Color(palette.opponentDim).multiplyScalar(key === 'original' ? .55 : 1),
     }]));
+    let inspection = 0;
     wakeScene = () => { requestFrame(); };
 
     function setHovered(index) {
       if (hovered === index) return;
       hovered = index;
       mount.classList.toggle('is-hovering', index !== -1);
-      document.documentElement.classList.toggle('chess-piece-hover', index !== -1);
       labels.forEach((label, i) => label.classList.toggle('is-selected', i === index));
     }
     function clearPointer() {
@@ -286,6 +290,11 @@ async function init() {
       if (poseChanged || cameraDirty) {
         camera.position.set((robot ? 11.2 : 10.5) * fit + centerX, ((robot ? 12.6 : 11.5) + flight * 0.5) * fit, (robot ? 19 : 16.5) * fit);
         viewTarget.set(centerX, (robot ? 2.05 : 1.05) + flight * (robot ? 0.55 : 1.25), robot ? -2.15 : 0);
+        if (inspection) {
+          const extraRoom = .12 * (1 - Math.cos(inspection));
+          camera.position.sub(viewTarget).applyAxisAngle(camera.up, inspection)
+            .multiplyScalar(1 + extraRoom).add(viewTarget);
+        }
         camera.lookAt(viewTarget);
         camera.updateMatrixWorld();
         cameraDirty = false;
@@ -420,6 +429,11 @@ async function init() {
     paletteMix = selectedPalette === 'original' ? 1 : 0;
     draw(current, 0, performance.now(), false);
     await renderer.compileAsync(scene, camera);
+    inspectModel(viewport, angle => {
+      inspection = angle;
+      cameraDirty = true;
+      requestFrame();
+    });
     warming = false;
     draw(current);
     section.classList.add('is-ready');

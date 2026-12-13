@@ -4,7 +4,7 @@ The home page uses one WebGL canvas. Each project has its own camera and scissor
 
 ## Models
 
-- The arm is a simplified copy of the SO-101 in `assets/robot`. It keeps all seven groups, the six measured axes and the original pivot hierarchy. The greeting is a presentation pose. The full chess page loads the original high-resolution model and scroll timeline.
+- The greeting, gallery and chess study share a compact export of all 273,353 triangles in the SO-101 web model, including every retained servo surface. The seven groups, six measured axes and parent hierarchy come from the original assembly. The greeting is a presentation pose. The full float model in `assets/robot` remains available for the chess study on older browsers without gzip streams.
 - The leg comes from the visible bodies of the Fusion assembly “Bein V1 - Gabelanlenkung EF - FINAL” on 2026-12-12, after matching the roll servo housing to the other two HTD85H servos. The hidden test stand is excluded. The export contains 232 bodies in eight rigid groups. The web mesh keeps the socket heads and their round rims. The `threads` entries store the axes, centres and lengths of the M5 shafts in millimetres. `showcase.js` renders the 0.8 mm pitch with mipmapped colour and normal textures to reduce shimmer in motion. Hex keys in the leg manifest are the sRGB appearance colours.
 - The question mark is generated in `showcase.js` from an extruded outline, a layered edge and hex fasteners.
 

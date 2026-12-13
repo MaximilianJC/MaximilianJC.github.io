@@ -10,22 +10,17 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; media-src 'self'; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <link rel="preload" href="assets/fonts/panchang-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css?v=8">
-<link rel="stylesheet" href="chess.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="chess.css?v=9">
 </head>
 <body class="chess-page">
 <div class="field" aria-hidden="true"></div>
-<div class="cursor" aria-hidden="true">
-  <span class="cursor-glow"></span>
-  <span class="cursor-pin"><i class="cursor-cross"></i><i class="cursor-box"></i></span>
-</div>
-
 <header class="strip">
   <a class="wordmark" href="index.html#projects" aria-label="Maximilian Jakob Clari, portfolio">MJC<i>.</i></a>
-  <a class="back" href="index.html#projects"><span>←</span> Projects</a>
+  <a class="back" href="index.html?project=chess#projects"><svg aria-hidden="true" class="icon left" viewBox="0 0 24 24"><path d="M22 12H3m7-7-7 7 7 7"/></svg> Projects</a>
   <nav aria-label="Contact">
-    <a class="linkedin" href="https://www.linkedin.com/in/maximilian-jakob-clari-4214042a8" target="_blank" rel="noopener">LinkedIn <span>↗</span></a>
-    <a href="mailto:maximilianjakobclari@gmail.com">Contact <span>↗</span></a>
+    <a class="linkedin" href="https://www.linkedin.com/in/maximilian-jakob-clari-4214042a8" target="_blank" rel="noopener">LinkedIn <svg aria-hidden="true" class="icon up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+    <a href="mailto:maximilianjakobclari@gmail.com">Contact <svg aria-hidden="true" class="icon up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
   </nav>
 </header>
 <main>
@@ -54,9 +49,32 @@
       </div>
       <div class="chess-footer">
         <a href="assets/chess/act-comparison.mp4" class="preview-link" data-preview aria-haspopup="dialog">Dataset preview</a>
-        <a href="#work" class="chess-skip">Latest update <span aria-hidden="true">↓</span></a>
+        <a href="#work" class="chess-skip">Latest update <svg aria-hidden="true" class="icon down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a>
       </div>
     </div>
+  </section>
+
+  <section class="training" aria-labelledby="training-title">
+    <div class="training-copy">
+      <h2 id="training-title">Training data</h2>
+      <p>We marked the start and target squares in each recording. In two versions we also traced the piece or drew a 3D box around it.</p>
+      <a href="assets/chess/act-comparison.mp4" class="preview-link" data-preview aria-haspopup="dialog">Compare the three datasets</a>
+    </div>
+    <figure class="scan-board" aria-label="256 by 256 millimetre board with recorded training moves">
+      <span class="measure horizontal">256 mm</span>
+      <span class="measure vertical">256 mm</span>
+      <div class="ranks" aria-hidden="true"><span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span></div>
+      <div class="files" aria-hidden="true"><span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span></div>
+      <div class="squares" aria-hidden="true">
+        <div class="sweep"></div>
+        <div class="mark source"></div>
+        <div class="mark target"></div>
+      </div>
+      <figcaption>
+        <span class="source">Start <b>e2</b></span>
+        <span class="target">Target <b>e3</b></span>
+      </figcaption>
+    </figure>
   </section>
 
   <section id="work" class="log" aria-labelledby="log">
@@ -65,47 +83,44 @@
       <span class="log-date">Coming soon</span>
       <div>
         <h3>Three ACT policies ready to test</h3>
-        <p>We recorded 400 demonstrations on the board and augmented the data to fine-tune our Action Chunking Transformer (ACT). Next we’ll compare the three trained policies on the SO-101.</p>
+        <p>We fine-tuned three Action Chunking Transformer (ACT) policies. Next we’ll compare them on the SO-101.</p>
         <p>We also picked up an Intel RealSense D435i. We’re still deciding how to use it.</p>
       </div>
-      <a class="preview-thumb" data-preview href="assets/chess/act-comparison.mp4" aria-label="Play preview of the three ACT training datasets" aria-haspopup="dialog">
-        <img src="assets/chess/act-comparison.webp" width="432" height="768" loading="lazy" decoding="async" alt="The same pawn move with a 3D box, a piece outline and square markers only.">
-        <span class="clip-label">Preview <time datetime="PT10.5S">10.5 s</time></span>
-      </a>
     </div>
     <a class="log-entry" href="https://www.instagram.com/reel/DezQx9fMhCl/" target="_blank" rel="noopener">
       <time datetime="2026-10-22">22 Oct 2026</time>
       <div>
-        <h3>Pieces and overhead camera mount&nbsp;<span>↗</span></h3>
+        <h3>Pieces and overhead camera mount&nbsp;<svg aria-hidden="true" class="icon up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></h3>
         <p>I printed the pieces and added magnets to centre them on the squares. The camera now sits directly above the board.</p>
       </div>
     </a>
     <a class="log-entry" href="https://www.instagram.com/mxjclabs/" target="_blank" rel="noopener">
       <time datetime="2026-09-24">24 Sep 2026</time>
       <div>
-        <h3>Chessboard <span>↗</span></h3>
+        <h3>Chessboard <svg aria-hidden="true" class="icon up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></h3>
         <p>I printed and assembled the 256 × 256 mm board.</p>
       </div>
     </a>
     <a class="log-entry" href="https://www.instagram.com/reel/Dcv7LLGM_wV/" target="_blank" rel="noopener">
       <time datetime="2026-09-01">01 Sep 2026</time>
       <div>
-        <h3>First ACT test <span>↗</span></h3>
+        <h3>First ACT test <svg aria-hidden="true" class="icon up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></h3>
         <p>Before trying chess, I recorded 50 pick-and-place demonstrations. With two camera views and its joint positions, the SO-101 learned to drop a ball into a bowl.</p>
       </div>
     </a>
-    <footer><a href="index.html#projects">← All projects</a><a href="privacy.html">Privacy</a></footer>
+    <footer><a href="index.html#projects"><svg aria-hidden="true" class="icon left" viewBox="0 0 24 24"><path d="M22 12H3m7-7-7 7 7 7"/></svg> All projects</a><a href="privacy.html">Privacy</a></footer>
   </section>
 </main>
 <dialog class="act-player" aria-labelledby="preview-title" aria-describedby="preview-description">
   <header>
     <h2 id="preview-title">Dataset preview</h2>
-    <button type="button" aria-label="Close preview" autofocus>×</button>
+    <button type="button" aria-label="Close preview" autofocus><svg aria-hidden="true" class="icon close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></svg></button>
   </header>
   <video controls playsinline preload="none" width="720" height="1280" aria-describedby="preview-description"></video>
   <p id="preview-description" hidden>A pawn moves from e2 to e3. Each row shows the overhead and wrist cameras. The top row adds a 3D box, the middle row outlines the piece and the bottom row marks only the squares. Silent video.</p>
 </dialog>
-<script src="script.js?v=8"></script>
-<script type="module" src="chess.js?v=7"></script>
+<script src="script.js?v=9"></script>
+<script type="module" src="chess.js?v=9"></script>
+<script type="module" src="board-scan.mjs?v=9"></script>
 </body>
 </html>

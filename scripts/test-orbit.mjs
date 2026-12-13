@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { swipeStep, dragYaw } from '../project-orbit.mjs';
+import { swipeStep, orbitPose } from '../project-orbit.mjs';
 
 test('a short drag commits even after the finger has been held still', () => {
   for (const width of [288, 350, 560, 900]) {
@@ -20,11 +20,17 @@ test('one gesture always advances by at most one project', () => {
   }
 });
 
-test('camera rotation follows the drag and stays bounded in either direction', () => {
-  for (let distance = 1; distance <= 700; distance++) {
-    const yaw = dragYaw(distance, 350);
-    assert.ok(yaw < dragYaw(distance - 1, 350));
-    assert.ok(Math.abs(yaw) <= .62);
-    assert.equal(yaw, -dragYaw(-distance, 350));
+test('the model moves along the arc without turning the camera on a swipe', () => {
+  assert.equal(orbitPose(0).x, 0);
+  assert.equal(orbitPose(0).scale, 1);
+  assert.equal(orbitPose(0).label, 1);
+  for (let n = 1; n <= 200; n++) {
+    const right = orbitPose(n / 200), left = orbitPose(-n / 200);
+    assert.ok(right.x > orbitPose((n - 1) / 200).x);
+    assert.equal(right.x, -left.x);
+    assert.equal(right.scale, left.scale);
+    assert.ok(right.x + right.scale / 2 <= .5);
+    assert.ok(right.scale >= 0 && right.scale <= 1);
+    assert.ok(!('yaw' in right));
   }
 });

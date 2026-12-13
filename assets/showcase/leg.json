@@ -90,250 +90,250 @@
   "groups": [
     {
       "joint": 0,
-      "material": "16181c",
-      "offset": 0,
-      "vertices": 1475,
-      "indices": 4104
-    },
-    {
-      "joint": 0,
       "material": "dae0e6",
-      "offset": 21484,
+      "offset": 0,
       "vertices": 2358,
       "indices": 6144
     },
     {
       "joint": 0,
       "material": "414448",
-      "offset": 54994,
+      "offset": 33510,
       "vertices": 330,
       "indices": 528
     },
     {
       "joint": 0,
-      "material": "1b1e21",
-      "offset": 59020,
-      "vertices": 6047,
-      "indices": 16092
-    },
-    {
-      "joint": 0,
       "material": "488320",
-      "offset": 145628,
+      "offset": 37536,
       "vertices": 692,
       "indices": 1728
     },
     {
       "joint": 0,
       "material": "a7b0b8",
-      "offset": 155312,
+      "offset": 47220,
       "vertices": 696,
       "indices": 1992
     },
     {
       "joint": 5,
       "material": "dae0e6",
-      "offset": 165560,
+      "offset": 57468,
       "vertices": 7896,
       "indices": 21834
     },
     {
       "joint": 5,
       "material": "414448",
-      "offset": 280292,
+      "offset": 172200,
       "vertices": 930,
       "indices": 1488
     },
     {
       "joint": 5,
-      "material": "1b1e21",
-      "offset": 291638,
-      "vertices": 13283,
-      "indices": 35736
-    },
-    {
-      "joint": 5,
       "material": "488320",
-      "offset": 482658,
+      "offset": 183546,
       "vertices": 1384,
       "indices": 3456
     },
     {
-      "joint": 5,
-      "material": "16181c",
-      "offset": 502026,
-      "vertices": 716,
-      "indices": 2064
-    },
-    {
-      "joint": 5,
-      "material": "c2964b",
-      "offset": 512598,
-      "vertices": 3283,
-      "indices": 6660
-    },
-    {
-      "joint": 5,
-      "material": "a0a0a0",
-      "offset": 555466,
-      "vertices": 456,
-      "indices": 864
-    },
-    {
-      "joint": 10,
-      "material": "1b1e21",
-      "offset": 561298,
-      "vertices": 1509,
-      "indices": 4212
-    },
-    {
       "joint": 10,
       "material": "c21a24",
-      "offset": 583304,
+      "offset": 202914,
       "vertices": 1489,
       "indices": 4428
     },
     {
       "joint": 10,
       "material": "dae0e6",
-      "offset": 605562,
+      "offset": 225172,
       "vertices": 3554,
       "indices": 10464
     },
     {
       "joint": 10,
       "material": "414448",
-      "offset": 658476,
+      "offset": 278086,
       "vertices": 270,
       "indices": 432
     },
     {
-      "joint": 10,
-      "material": "a0a0a0",
-      "offset": 661770,
-      "vertices": 365,
-      "indices": 810
-    },
-    {
-      "joint": 20,
-      "material": "16181c",
-      "offset": 666676,
-      "vertices": 1358,
-      "indices": 3876
-    },
-    {
       "joint": 20,
       "material": "dae0e6",
-      "offset": 686650,
+      "offset": 281380,
       "vertices": 3837,
       "indices": 10944
     },
     {
       "joint": 20,
-      "material": "c2964b",
-      "offset": 743072,
-      "vertices": 1335,
-      "indices": 2664
-    },
-    {
-      "joint": 20,
       "material": "a7b0b8",
-      "offset": 760416,
+      "offset": 337802,
       "vertices": 587,
       "indices": 1476
     },
     {
       "joint": 20,
       "material": "414448",
-      "offset": 768652,
+      "offset": 346038,
       "vertices": 60,
       "indices": 96
     },
     {
       "joint": 30,
       "material": "dae0e6",
-      "offset": 769384,
+      "offset": 346770,
       "vertices": 3045,
       "indices": 8673
     },
     {
       "joint": 30,
       "material": "c21a24",
-      "offset": 814136,
+      "offset": 391522,
       "vertices": 938,
       "indices": 2616
     },
     {
       "joint": 30,
       "material": "414448",
-      "offset": 827810,
+      "offset": 405196,
       "vertices": 120,
       "indices": 192
     },
     {
       "joint": 30,
       "material": "a7b0b8",
-      "offset": 829274,
+      "offset": 406660,
       "vertices": 473,
       "indices": 1140
     },
     {
       "joint": 30,
       "material": "141516",
-      "offset": 835812,
+      "offset": 413198,
       "vertices": 946,
       "indices": 3024
     },
     {
       "joint": 40,
-      "material": "1b1e21",
-      "offset": 850374,
-      "vertices": 1499,
-      "indices": 4200
-    },
-    {
-      "joint": 40,
       "material": "a7b0b8",
-      "offset": 872266,
+      "offset": 427760,
       "vertices": 116,
       "indices": 336
     },
     {
       "joint": 40,
       "material": "414448",
-      "offset": 873982,
+      "offset": 429476,
       "vertices": 300,
       "indices": 480
     },
     {
       "joint": 40,
       "material": "dae0e6",
-      "offset": 877642,
+      "offset": 433136,
       "vertices": 3253,
       "indices": 9150
     },
     {
-      "joint": 40,
-      "material": "16181c",
-      "offset": 925220,
-      "vertices": 1176,
-      "indices": 3480
-    },
-    {
       "joint": 41,
       "material": "dae0e6",
-      "offset": 942764,
+      "offset": 480714,
       "vertices": 3792,
       "indices": 10638
     },
     {
       "joint": 42,
       "material": "dae0e6",
-      "offset": 998168,
+      "offset": 536118,
       "vertices": 3746,
       "indices": 10656
+    },
+    {
+      "joint": 0,
+      "material": "16181c",
+      "offset": 591144,
+      "vertices": 1684,
+      "indices": 4866
+    },
+    {
+      "joint": 0,
+      "material": "1b1e21",
+      "offset": 616032,
+      "vertices": 6047,
+      "indices": 16092
+    },
+    {
+      "joint": 5,
+      "material": "1b1e21",
+      "offset": 702640,
+      "vertices": 14334,
+      "indices": 38370
+    },
+    {
+      "joint": 5,
+      "material": "16181c",
+      "offset": 908386,
+      "vertices": 716,
+      "indices": 2064
+    },
+    {
+      "joint": 5,
+      "material": "c2964b",
+      "offset": 918958,
+      "vertices": 19800,
+      "indices": 55500
+    },
+    {
+      "joint": 5,
+      "material": "a0a0a0",
+      "offset": 1208158,
+      "vertices": 456,
+      "indices": 864
+    },
+    {
+      "joint": 10,
+      "material": "1b1e21",
+      "offset": 1213990,
+      "vertices": 2552,
+      "indices": 6834
+    },
+    {
+      "joint": 10,
+      "material": "a0a0a0",
+      "offset": 1250626,
+      "vertices": 950,
+      "indices": 2856
+    },
+    {
+      "joint": 20,
+      "material": "16181c",
+      "offset": 1264888,
+      "vertices": 1358,
+      "indices": 3876
+    },
+    {
+      "joint": 20,
+      "material": "c2964b",
+      "offset": 1284862,
+      "vertices": 7920,
+      "indices": 22200
+    },
+    {
+      "joint": 40,
+      "material": "1b1e21",
+      "offset": 1400542,
+      "vertices": 2552,
+      "indices": 6834
+    },
+    {
+      "joint": 40,
+      "material": "16181c",
+      "offset": 1437178,
+      "vertices": 1176,
+      "indices": 3480
     }
   ],
-  "bytes": 1053194,
-  "triangles": 65559
+  "bytes": 1454722,
+  "triangles": 91917
 }

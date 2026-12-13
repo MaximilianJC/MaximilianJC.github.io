@@ -1,39 +1,17 @@
+import { inspectModel } from './inspect-model.mjs?v=9';
 import * as T from './assets/vendor/three/three.module.min.js';
-import { createRobotRig } from './robot.js?v=6';
+import { createRobotRig } from './robot.js?v=9';
 import { chessPieces, createChessSet } from './chess-render.mjs?v=4';
 import { piecePose, floatOffset } from './chess-motion.mjs?v=motion-3';
 import { robotPose } from './robot-motion.mjs?v=motion-3';
 import { legPose } from './leg-motion.mjs';
-import { orbit } from './project-orbit.mjs?v=8';
+import { orbit } from './project-orbit.mjs?v=9';
+
+import { packed } from './cad.mjs?v=9';
 
 const PI = Math.PI;
 const finish = (color, roughness = .42, metalness = .18) =>
   new T.MeshStandardMaterial({ color, roughness, metalness });
-
-// The small previews share a packed format. 0.01 mm positions, signed
-// normalized byte normals, then triangle indices on a two-byte boundary.
-async function packed(name) {
-  const base = new URL('./assets/showcase/', import.meta.url);
-  const [meta, payload] = await Promise.all(['.json', '.bin.gz'].map(suffix =>
-    fetch(new URL(name + suffix + '?v=2', base)).then(response => {
-      if (!response.ok) throw new Error('Missing ' + name + suffix);
-      return response;
-    })));
-  const data = await meta.json();
-  const bytes = await new Response(payload.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  if (bytes.byteLength !== data.bytes) throw new Error('Incomplete ' + name);
-  function geometryFor({ vertices: n, offset, indices }) {
-    const geometry = new T.BufferGeometry();
-    const xyz = new Int16Array(bytes, offset, n * 3);
-    const normals = new Int8Array(bytes, offset + n * 6, n * 3);
-    const index = new Uint16Array(bytes, offset + n * 9 + n % 2, indices);
-    geometry.setAttribute('position', new T.BufferAttribute(Float32Array.from(xyz, v => v / 100), 3));
-    geometry.setAttribute('normal', new T.BufferAttribute(normals, 3, true));
-    geometry.setIndex(new T.BufferAttribute(index, 1));
-    return geometry;
-  }
-  return { data, geometryFor };
-}
 
 function stage(height, width, eye, target = [0,0,0]) {
   const scene = new T.Scene();
@@ -44,13 +22,13 @@ function stage(height, width, eye, target = [0,0,0]) {
   camera.position.set(...eye);
   camera.lookAt(centre);
   let lastYaw = 0;
-  const key = new T.DirectionalLight(0xfff3e4, 3.15);
-  key.position.set(-4, 7, 5);
-  const rim = new T.DirectionalLight(0xe4eeff, 3.6);
-  rim.position.set(4, 4, -5);
-  const soft = new T.DirectionalLight(0xffe6d4, .58);
+  const key = new T.DirectionalLight(0xfff4e3, 3.65);
+  key.position.set(-5, 9, 6);
+  const rim = new T.DirectionalLight(0xd8e7ff, 4.3);
+  rim.position.set(5, 5, -6);
+  const soft = new T.DirectionalLight(0xffd0ac, .72);
   soft.position.set(4, -1, 4);
-  scene.add(key, rim, soft, new T.HemisphereLight(0xe6ecff, 0x837767, .94));
+  scene.add(key, rim, soft, new T.HemisphereLight(0xe0ecff, 0x62584c, 1.28));
   function fit(aspect, zoom, yaw = 0) {
     if (yaw !== lastYaw) {
       camera.position.copy(offset).applyAxisAngle(camera.up, yaw).add(centre);
@@ -64,12 +42,34 @@ function stage(height, width, eye, target = [0,0,0]) {
   return { scene, camera, fit, key };
 }
 
+function floorShadow(view, width, depth, y) {
+  const size = 96;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const gradient = ctx.createRadialGradient(48,48,0,48,48,48);
+  for (const [at,alpha] of [[0,1],[.22,.84],[.58,.26],[1,0]]) {
+    gradient.addColorStop(at, 'rgba(0,0,0,' + alpha + ')');
+  }
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0,0,size,size);
+  const material = new T.MeshBasicMaterial({
+    transparent: true, depthWrite: false, map: new T.CanvasTexture(canvas), opacity: .73,
+  });
+  const patch = new T.Mesh(new T.PlaneGeometry(width, depth), material);
+  patch.position.y = y;
+  patch.rotation.x = -PI / 2;
+  view.scene.add(patch);
+  return patch;
+}
+
 function wavingArm(arm) {
   const rig = createRobotRig(T, arm.data, arm.geometryFor);
   rig.root.position.set(0,0,0);
   rig.root.updateMatrix();
   const view = stage(18.1, 13.5, [24, 11, 12], [0, 8.15, .2]);
   view.scene.add(rig.root);
+  floorShadow(view, 7, 5, -.055);
   view.update = t => {
     const greeting = Math.sin(t * 5.2);
     // Keep the base stationary. Lift the forearm, then wave the open
@@ -86,13 +86,14 @@ function wavingArm(arm) {
 async function chessView(arm, pieces) {
   const [{ data, geometryFor }, geometries] = await Promise.all([arm, pieces]);
   const rig = createRobotRig(T, data, geometryFor);
-  const view = stage(14.2, 13.3, [11, 14, 18], [-.85, 2.75, -2.15]);
+  const view = stage(13.45, 12.9, [10, 13.6, 18], [-.85, 2.75, -2.15]);
   const base = new T.Mesh(new T.BoxGeometry(8.42,.25,8.42), finish(0x282926, .6));
   base.position.y = -.18;
   view.scene.add(rig.root, base);
+  floorShadow(view, 12, 12, -.34);
   const tile = new T.BoxGeometry(.993, .06, .993);
   const matrix = new T.Matrix4();
-  [0x232723, 0x8c877c].forEach((colour, i) => {
+  [0x242823, 0x736f66].forEach((colour, i) => {
     const tiles = new T.InstancedMesh(tile, finish(colour,.63,.04),32);
     let at = 0;
     for (let x=0; x<8; x++) for (let z=0; z<8; z++) {
@@ -166,7 +167,7 @@ function addThreads(links, threads) {
 
 async function legView() {
   const { data, geometryFor } = await packed('leg');
-  const view = stage(308, 257, [-302, 70, 650], [-15,-80,0]);
+  const view = stage(316, 258, [-365, 113, 640], [-10,-81,-19]);
   const frame = new T.Group(), links = new Map(), materials = new Map();
   frame.rotation.z = -PI / 2;
   view.scene.add(frame);
@@ -179,13 +180,22 @@ async function legView() {
     }
     if (!materials.has(material)) {
       const metal = ['dae0e6','c2964b','a0a0a0','a7b0b8'].includes(material);
-      materials.set(material, finish('#'+material, metal ? .28 : .48, metal ? .55 : .05));
+      const rubber = material === '141516';
+      const finishColor = material === 'dae0e6' ? 0xbfc4c7 : '#' + material;
+      materials.set(material, finish(finishColor, metal ? .32 : rubber ? .78 : .44, metal ? .79 : .06));
     }
     links.get(joint).add(new T.Mesh(geometryFor(part), materials.get(material)));
   }
   addThreads(links, data.threads);
+  // Project the contact patch onto the ground under the simulated foot.
+  const contact = floorShadow(view, 112, 82, -216.5);
+  contact.position.z = 14;
   view.update = t => {
     const pose = legPose(t / 2.65);
+    const lift = (194 - pose.foot[0]) / 16;
+    contact.position.x = pose.foot[1] + 2.5;
+    contact.scale.setScalar(1 + .4 * lift);
+    contact.material.opacity = .76 - .48 * lift;
     for (const [id, [origin, to, rotation]] of Object.entries(pose.transforms)) {
       const group = links.get(Number(id));
       const [x,y] = origin, c = Math.cos(rotation), s = Math.sin(rotation);
@@ -203,6 +213,7 @@ function questionView() {
   const view = stage(9.4, 6.8, [0,1.3,14]);
   const mark = new T.Group();
   view.scene.add(mark);
+  floorShadow(view, 4.6, 3.2, -4.25);
   const alloy = finish(0xc8c8c0,.31,.71);
   const dark = finish(0x313431,.28,.66);
   const orange = finish(0xff5917,.37,.22);
@@ -252,58 +263,51 @@ function questionView() {
   return view;
 }
 
-// Soft studio strips reflected in the metal. The six faces are generated
-// once, so the previews need no remote environment map.
-function studio() {
-  const faces = Array.from({ length: 6 }, (_, index) => {
-    const face = document.createElement('canvas');
-    face.width = face.height = 128;
-    const ctx = face.getContext('2d');
-    const gradient = ctx.createLinearGradient(0,0,0,128);
-    gradient.addColorStop(0, '#cccdd4');
-    gradient.addColorStop(.52, '#323235');
-    gradient.addColorStop(1, '#161514');
-    ctx.fillStyle = index === 3 ? '#24201c' : gradient;
-    ctx.fillRect(0,0,128,128);
-    ctx.fillStyle = '#fffefa';
-    if (index !== 3) {
-      ctx.translate(64,64);
-      ctx.rotate(index % 2 ? .18 : -.28);
-      ctx.fillRect(-53,-55,19,70);
-      ctx.fillRect(12,-54,36,100);
-    }
-    return face;
-  });
-  const cube = new T.CubeTexture(faces);
-  cube.colorSpace = T.SRGBColorSpace;
-  cube.needsUpdate = true;
-  return cube;
+// Three softboxes produce continuous highlights along the servo housings
+// and brushed parts. Prefilter the map once, then share it between scenes.
+function studio(renderer) {
+  const room = new T.Scene();
+  room.background = new T.Color(0x444443);
+  for (const [x,y,z,w,h,power] of [
+    [-7,6,3,5,11,4.2], [6,4,-6,4,10,3.8], [1,10,1,7,5,2.4], [6,1,6,2,7,1.3],
+  ]) {
+    const panel = new T.Mesh(new T.PlaneGeometry(w,h),
+      new T.MeshBasicMaterial({ color: new T.Color(power,power,power) }));
+    panel.position.set(x,y,z);
+    panel.lookAt(0,0,0);
+    room.add(panel);
+  }
+  const generator = new T.PMREMGenerator(renderer);
+  const target = generator.fromScene(room, .04);
+  generator.dispose();
+  for (const panel of room.children) { panel.geometry.dispose(); panel.material.dispose(); }
+  return target.texture;
 }
 
 function illuminate(view, environment) {
   const { scene, camera, key } = view;
   scene.environment = environment;
-  scene.environmentIntensity = .46;
+  scene.environmentIntensity = .55;
   const size = camera.position.length() * .32;
   key.position.normalize().multiplyScalar(3*size);
   key.castShadow = true;
   const shadow = key.shadow;
-  const resolution = innerWidth <= 800 ? 512 : 768;
+  const resolution = innerWidth <= 800 ? 768 : 1024;
   shadow.mapSize.set(resolution, resolution);
-  shadow.normalBias = size*.0018;
-  shadow.bias = -.00022;
+  shadow.normalBias = size*.0011;
+  shadow.bias = -.00014;
   Object.assign(shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: .1, far: 6*size });
   shadow.camera.updateProjectionMatrix();
   scene.traverse(obj => {
-    if (obj.isMesh) obj.receiveShadow = obj.castShadow = true;
+    if (obj.isMesh && !obj.material.transparent) obj.receiveShadow = obj.castShadow = true;
   });
 }
 
 // A single transparent canvas spans the grid. Scissor rectangles keep the
 // three cameras independent while sharing one WebGL context and frame loop.
 function start() {
-  const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
-  const environment = studio();
+  const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'default' });
+  const environment = studio(renderer);
   renderer.setClearColor(0x111110, 0);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -319,15 +323,15 @@ function start() {
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const scrub = document.querySelector('.scrub');
   const entries = Array.from(document.querySelectorAll('[data-model]'), element => ({
-    element, name: element.dataset.model, card: element.closest('.project'), zoom: 1,
+    element, name: element.dataset.model, card: element.closest('.project'),
   }));
   let host, raf = 0, last = 0, seconds = 0, paused = motion.matches;
   let height, visible = true, lost = false, sizing = true, lastOutput = -1;
   let quality = 1, cost = 16, samples = 0;
-  let warming = false;
+  let warming = false, inspection = 0;
 
   function schedule() {
-    if (!raf && visible && !lost && !document.hidden) raf = requestAnimationFrame(render);
+    if (!raf && visible && !lost && !document.hidden && !document.body.classList.contains('modal-open')) raf = requestAnimationFrame(render);
   }
   function resize() {
     sizing = true;
@@ -337,7 +341,11 @@ function start() {
     if (host === wave && wave) {
       const intro = entries.find(slot => slot.name === 'wave');
       intro.view?.scene.traverse(item => {
-        if (item.isMesh) { item.geometry.dispose(); item.material.dispose(); }
+        if (item.isMesh) {
+          if (!item.userData.cadMaterial) item.geometry.dispose();
+          item.material.map?.dispose();
+          item.material.dispose();
+        }
         if (item.shadow) item.shadow.dispose();
       });
       intro.view = null;
@@ -352,11 +360,20 @@ function start() {
     resize();
   }
   function measure() {
-    const rect = host.getBoundingClientRect();
+    // The title and controls don't need a full-resolution WebGL buffer.
+    const hostRect = host.getBoundingClientRect();
+    let rect = hostRect;
+    if (orbit && host === main) {
+      rect = main.querySelector('.model').getBoundingClientRect();
+      canvas.style.left = rect.left - hostRect.left + 'px';
+      canvas.style.top = rect.top - hostRect.top + 'px';
+      canvas.style.width = rect.width + 'px';
+      canvas.style.height = rect.height + 'px';
+    }
     const width = Math.round(rect.width);
     height = Math.round(rect.height);
     if (!width || !height) return;
-    const ratio = Math.min(devicePixelRatio, 2, Math.sqrt(1700000 / (width*height))) * quality;
+    const ratio = Math.min(Math.max(1.25,devicePixelRatio), 2, Math.sqrt(2050000 / (width*height))) * quality;
     if (canvas.width !== Math.floor(width*ratio) || canvas.height !== Math.floor(height*ratio)
         || renderer.getPixelRatio() !== ratio) {
       renderer.setDrawingBufferSize(width, height, ratio);
@@ -378,9 +395,9 @@ function start() {
     const dt = last ? Math.min((now-last)/1000, .12) : 0;
     if (!paused && last && now-last < 125) {
       cost += (now-last-cost)*.06;
-      if (++samples > 100 && cost > 26 && quality > .65) {
+      if (++samples > 100 && cost > 26 && quality > .78) {
         samples = 0;
-        quality *= .84;
+        quality *= .89;
         sizing = true;
       }
     }
@@ -395,11 +412,12 @@ function start() {
       if (!view || !box || !host.contains(element)) continue;
       const [x,y,w,h] = box;
       if (w<1 || h<1) continue;
-      const carousel = card && orbit?.enabled;
-      if (carousel && card !== orbit.current) continue;
-      const hover = !carousel && !paused && card?.matches(':hover, :focus-visible');
-      slot.zoom += ((hover ? 1.055 : 1)-slot.zoom) * (1-Math.exp(-dt*7));
-      view.fit(w/h, carousel ? 1 : slot.zoom, carousel ? orbit.yaw : 0);
+      const arc = card && orbit?.poses.get(card);
+      if (card && (!arc || arc.scale < .012)) continue;
+      const yaw = arc && !paused ? Math.sin(seconds * .36) * .08 : inspection;
+      // Do not redraw two shadow maps while a model is receding.
+      view.key.shadow.autoUpdate = !arc || arc.scale > .8 || !view.key.shadow.map;
+      view.fit(w/h, arc?.scale ?? 1, yaw);
       const pose = view.update(seconds);
       if (scrub && pose && (lastOutput<0 || paused || now-lastOutput>65)) {
         const progress = seconds/2.65 % 1;
@@ -408,7 +426,7 @@ function start() {
         output.value = 'Hip ' + pose.hip.toFixed(1) + '° / Knee ' + pose.knee.toFixed(1) + '°';
         lastOutput = now;
       }
-      renderer.setViewport(x,y,w,h);
+      renderer.setViewport(arc ? x+arc.x*w : x, arc ? y-arc.y*h : y,w,h);
       renderer.setScissor(x,y,w,h);
       renderer.render(view.scene, view.camera);
       running = true;
@@ -427,39 +445,12 @@ function start() {
     if (running && !paused) schedule();
   }
   setHost();
-  if (orbit) {
-    orbit.changed = schedule;
-    // Freeze just the outgoing frame for the dissolve. Never keep two
-    // animated scenes running on a phone or read pixels on every drag.
-    const still = document.createElement('canvas');
-    still.className = 'renderer outgoing';
-    still.setAttribute('aria-hidden', 'true');
-    let fade;
-    orbit.beforeChange = () => {
-      if (host !== main || lost || canvas.hidden || !canvas.animate) return;
-      const slot = entries.find(entry => entry.card === orbit.current);
-      if (!slot?.view || !slot.box) return;
-      const context = still.getContext('2d');
-      if (!context) return;
-      const [x,y,w,h] = slot.box;
-      renderer.setScissor(x,y,w,h);
-      renderer.setViewport(x,y,w,h);
-      renderer.clear();
-      renderer.render(slot.view.scene, slot.view.camera);
-      still.width = canvas.width;
-      still.height = canvas.height;
-      context.drawImage(canvas, 0, 0);
-      fade?.cancel();
-      main.append(still);
-      fade = still.animate([{ opacity: 1 }, { opacity: 0 }], 240);
-      fade.onfinish = () => {
-        still.remove();
-        still.width = still.height = 0;
-      };
-      canvas.animate([{ opacity: 0 }, { opacity: 1 }], 240);
-    };
-    main.addEventListener('orbitlayout', resize);
-  }
+  if (orbit) orbit.changed = schedule;
+  document.addEventListener('profilechange', () => {
+    last = 0;
+    if (document.body.classList.contains('modal-open')) { cancelAnimationFrame(raf); raf = 0; }
+    else schedule();
+  });
   let resume;
   function followPreference() {
     paused = motion.matches;
@@ -523,6 +514,11 @@ function start() {
       if (slot.name === 'wave' && host === main) return;
       illuminate(view, environment);
       slot.view = view;
+      if (!slot.card && slot.name !== 'wave') {
+        slot.element.setAttribute('role', 'img');
+        slot.element.setAttribute('aria-label', slot.element.querySelector('img').alt || 'Sim-to-Real');
+        inspectModel(slot.element, angle => { inspection = angle; schedule(); });
+      }
       if (scrub) scrub.hidden = false;
       resize();
     }).catch(error => console.warn('Static preview for ' + slot.name, error));
