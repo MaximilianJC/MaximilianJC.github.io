@@ -11,7 +11,7 @@
 <link rel="preload" href="assets/fonts/panchang-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css?v=10">
-<link rel="stylesheet" href="chess.css?v=9">
+<link rel="stylesheet" href="chess.css?v=13">
 </head>
 <body class="chess-page">
 <div class="field" aria-hidden="true"></div>
@@ -48,7 +48,9 @@
         <p class="chess-caption-detail">Eight ranks, eight files, 32 mm per square.</p>
       </div>
       <div class="chess-footer">
+        <span class="chess-progress" aria-hidden="true"></span>
         <a href="assets/chess/act-comparison.mp4" class="preview-link" data-preview aria-haspopup="dialog">Dataset preview</a>
+        <span class="chess-scroll-hint" aria-hidden="true">Scroll to explore</span>
         <a href="#work" class="chess-skip">Latest update <svg aria-hidden="true" class="icon down" viewBox="0 0 24 24"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a>
       </div>
     </div>
@@ -120,7 +122,7 @@
   <p id="preview-description" hidden>A pawn moves from e2 to e3. Each row shows the overhead and wrist cameras. The top row adds a 3D box, the middle row outlines the piece and the bottom row marks only the squares. Silent video.</p>
 </dialog>
 <script src="script.js?v=10"></script>
-<script type="module" src="chess.js?v=9"></script>
+<script type="module" src="chess.js?v=13"></script>
 <script type="module" src="board-scan.mjs?v=9"></script>
 </body>
 </html>

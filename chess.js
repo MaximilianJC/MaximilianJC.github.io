@@ -1,9 +1,12 @@
 import { inspectModel } from './inspect-model.mjs?v=9';
-import { PIECES, piecePose, floatOffset, orbitPresence, ease } from './chess-motion.mjs?v=motion-3';
+import { PIECES, piecePose, floatOffset, orbitPresence, ease, clamp, followScroll } from './chess-motion.mjs?v=motion-3';
 import { PALETTES, paletteFromSearch, paletteURL } from './chess-palettes.mjs?v=studio-1';
 import { chessPieces, createChessSet, pixelRatioFor, frameDelta } from './chess-render.mjs?v=4';
 
 const section = document.querySelector('.chess-study');
+const stage = section.querySelector('.chess-stage');
+const progress = section.querySelector('.chess-progress');
+const hint = section.querySelector('.chess-scroll-hint');
 const viewport = section.querySelector('.chess-viewport');
 const mount = section.querySelector('.chess-canvas');
 const labelLayer = section.querySelector('.chess-labels');
@@ -11,6 +14,7 @@ const captionNumber = section.querySelector('.chess-caption-number');
 const captionTitle = section.querySelector('.chess-caption-title');
 const captionDetail = section.querySelector('.chess-caption-detail');
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = motionPreference.matches;
 const paletteButtons = [...section.querySelectorAll('[data-palette]')];
 let selectedPalette = paletteFromSearch(location.search);
 let paletteMix = selectedPalette === 'original' ? 1 : 0;
@@ -29,6 +33,8 @@ function selectPalette(key, updateURL = true) {
 paletteButtons.forEach(button => button.addEventListener('click', () => selectPalette(button.dataset.palette)));
 addEventListener('popstate', () => selectPalette(paletteFromSearch(location.search), false));
 selectPalette(selectedPalette, false);
+// Reserve the native scroll distance before loading the CAD assets.
+section.classList.toggle('is-scrollable', !reduced);
 let started = false;
 
 const captions = [
@@ -38,7 +44,7 @@ const captions = [
 ];
 
 function fallback() {
-  section.classList.remove('is-ready');
+  section.classList.remove('is-ready', 'is-scrollable');
   captionNumber.textContent = 'THE PHYSICAL PIECES';
   captionTitle.textContent = captions[0][1];
   captionDetail.textContent = captions[0][2];
@@ -201,9 +207,10 @@ async function init() {
     let lastPose = -1, cameraDirty = true, lastPickAt = 0, pointerDirty = false;
     let lastPaletteMix = -1, lastLabelsOpacity = -1;
     const poses = PIECES.map((_, i) => piecePose(i, 0));
-    let width = 1, height = 1;
+    let width = 1, height = 1, start = 0, travel = 1;
+    let target = 0, velocity = 0;
     let stopped = false;
-    let floatClock = 0;
+    let floatClock = 0, idleBlend = 0, hoverChanging = false;
     let pointerInside = false, hovered = -1;
     let pointerX = 0, pointerY = 0, viewportRect;
     let covered = document.body.classList.contains('modal-open');
@@ -232,12 +239,12 @@ async function init() {
       labels.forEach((label, i) => label.classList.toggle('is-selected', i === index));
     }
     function clearPointer() {
-      pointerInside = false;
+      pointerInside = pointerDirty = false;
       setHovered(-1);
       requestFrame();
     }
     viewport.addEventListener('pointermove', event => {
-      if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+      if (event.buttons || (event.pointerType !== 'mouse' && event.pointerType !== 'pen')) return;
       pointerInside = true;
       pointerDirty = true;
       pointerX = event.clientX;
@@ -246,14 +253,35 @@ async function init() {
       requestFrame();
     }, { passive: true });
     viewport.addEventListener('pointerleave', clearPointer);
+    viewport.addEventListener('pointerdown', clearPointer);
+    viewport.addEventListener('pointercancel', clearPointer);
     addEventListener('blur', clearPointer);
 
+    function readProgress(snap = false) {
+      target = reduced ? 0 : clamp((scrollY - start) / travel);
+      if (snap) {
+        current = target;
+        velocity = 0;
+        lastTime = 0;
+      }
+    }
+    function onScroll() {
+      // Scrolling always wins, even with a stationary pointer over a piece.
+      const previous = target;
+      readProgress();
+      if (pointerInside) clearPointer();
+      else if (target !== previous) requestFrame();
+    }
     function requestFrame() {
       if (!raf && active && !document.hidden && !stopped && !covered && !warming) raf = requestAnimationFrame(frame);
     }
     function resize() {
       const nextWidth = viewport.clientWidth, nextHeight = viewport.clientHeight;
       viewportRect = viewport.getBoundingClientRect();
+      const top = parseFloat(getComputedStyle(stage).top) || 0;
+      start = Math.round(section.getBoundingClientRect().top + scrollY - top);
+      travel = Math.max(1, section.clientHeight - stage.offsetHeight);
+      readProgress(warming);
       if (nextWidth !== width || nextHeight !== height || cameraDirty) {
         width = nextWidth; height = nextHeight;
         renderer.setPixelRatio(pixelRatioFor(width, height, devicePixelRatio, quality));
@@ -269,7 +297,7 @@ async function init() {
     function draw(p, dt = 0, time = performance.now(), render = true) {
       const poseChanged = p !== lastPose;
       const paletteTarget = selectedPalette === 'original' ? 1 : 0;
-      paletteMix = motionPreference.matches ? paletteTarget : paletteMix + (paletteTarget - paletteMix) * (1 - Math.exp(-dt / 135));
+      paletteMix = reduced ? paletteTarget : paletteMix + (paletteTarget - paletteMix) * (1 - Math.exp(-dt / 135));
       if (Math.abs(paletteMix - paletteTarget) < .0001) paletteMix = paletteTarget;
       if (paletteMix !== lastPaletteMix) {
         tileMaterials.forEach((material, i) => {
@@ -302,12 +330,17 @@ async function init() {
       quietIvory.color.copy(ivoryColour).lerp(ivoryDim, flight * 0.8);
       quietCharcoal.color.copy(blackColour).lerp(blackDim, flight * 0.6);
       const labelsOpacity = ease(0.28, 0.37, p) * (1 - ease(0.77, 0.84, p));
-      const orbit = motionPreference.matches ? 0 : orbitPresence(p);
-      if (orbit) floatClock += dt / 1000;
+      const orbit = reduced ? 0 : orbitPresence(p);
+      if (!orbit) idleBlend = 0;
+      else if (hovered === -1) {
+        floatClock += dt / 1000;
+        const resting = Math.abs(target - p) < .001;
+        idleBlend += ((resting ? 1 : 0) - idleBlend) * (1 - Math.exp(-dt / 210));
+      }
       heroes.forEach((mesh, i) => {
         if (poseChanged) Object.assign(poses[i], piecePose(i, p));
         const pose = poses[i];
-        mesh.position.set(pose.x, pose.y + floatOffset(i, floatClock, p, 1), pose.z);
+        mesh.position.set(pose.x, pose.y + floatOffset(i, floatClock, p, idleBlend), pose.z);
         mesh.rotation.y = pose.rotation;
       });
       robot?.update(p, paletteMix);
@@ -325,10 +358,13 @@ async function init() {
         }
       } else picked = -1;
       setHovered(picked);
-      const hoverEase = 1 - Math.exp(-dt / 155);
+      const hoverEase = 1 - Math.exp(-dt / 115);
+      hoverChanging = false;
       heroes.forEach((mesh, i) => {
-        hoverLevels[i] += ((i === hovered ? orbit : 0) - hoverLevels[i]) * hoverEase;
-        if (hoverLevels[i] < 0.0001) hoverLevels[i] = 0;
+        const goal = i === hovered ? 1 : 0;
+        hoverLevels[i] += (goal - hoverLevels[i]) * hoverEase;
+        if (Math.abs(goal - hoverLevels[i]) < .002) hoverLevels[i] = goal;
+        else hoverChanging = true;
         // The orbit gate guarantees the original scale and colour before landing.
         const highlight = hoverLevels[i] * orbit;
         mesh.scale.setScalar(1 + highlight * 0.06);
@@ -346,7 +382,11 @@ async function init() {
         caption = nextCaption;
         [captionNumber.textContent, captionTitle.textContent, captionDetail.textContent] = captions[caption];
       }
-      if (poseChanged || hoverLevels.some(level => level > 0) || time - lastShadowAt > 120) {
+      if (poseChanged) {
+        progress.style.transform = `scaleX(${p})`;
+        hint.style.opacity = String(1 - ease(0, .1, p));
+      }
+      if (poseChanged || hoverChanging || time - lastShadowAt > 120) {
         renderer.shadowMap.needsUpdate = true;
         lastShadowAt = time;
       }
@@ -376,34 +416,40 @@ async function init() {
         if (frameSamples >= 90) frameSamples = 0;
       }
       lastTime = time;
-      // Run one pass while the board is visible. Navigation never depends on it.
-      if (!motionPreference.matches) current = Math.min(1, current + dt / 13500);
+      if (hovered === -1 && (current !== target || velocity)) {
+        const next = followScroll(current, velocity, target, dt);
+        current = next.position;
+        velocity = next.velocity;
+      }
       draw(current, dt, time);
-      if ((!motionPreference.matches && current < 1) ||
-          paletteMix !== (selectedPalette === 'original' ? 1 : 0)) requestFrame();
+      // Once the highlight settles, a hovered scene needs no render loop.
+      const moving = hovered === -1 && (current !== target || velocity || orbitPresence(current));
+      if (moving || hoverChanging || paletteMix !== (selectedPalette === 'original' ? 1 : 0)) requestFrame();
     }
     function setMotion() {
-      if (motionPreference.matches) current = 0;
+      reduced = motionPreference.matches;
+      section.classList.toggle('is-scrollable', !reduced && !stopped);
+      clearPointer();
       viewport.setAttribute('aria-label', 'Custom chessboard and pieces' +
         (robot ? ' with the SO-101 arm' : '') +
-        (motionPreference.matches ? '.' : '. Six pieces lift, orbit and return to the board.'));
+        (reduced ? '.' : '. Scroll to lift, rotate and return six pieces. Hover over a floating piece to hold the scene.'));
       resize();
-      requestFrame();
+      readProgress(true);
     }
     const visibility = new IntersectionObserver(entries => {
       active = entries[0].isIntersecting;
-      if (active) { lastTime = 0; requestFrame(); }
+      if (active) { readProgress(true); requestFrame(); }
       else { cancelAnimationFrame(raf); raf = 0; clearPointer(); }
     });
     visibility.observe(viewport);
     const sizeObserver = new ResizeObserver(resize);
     sizeObserver.observe(viewport);
     sizeObserver.observe(section);
-    addEventListener('scroll', clearPointer, { passive: true });
+    addEventListener('scroll', onScroll, { passive: true });
     addEventListener('resize', resize, { passive: true });
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { cancelAnimationFrame(raf); raf = 0; clearPointer(); }
-      else { lastTime = 0; requestFrame(); }
+      else { readProgress(true); requestFrame(); }
     });
     new MutationObserver(() => {
       covered = document.body.classList.contains('modal-open');
@@ -432,7 +478,7 @@ async function init() {
     inspectModel(viewport, angle => {
       inspection = angle;
       cameraDirty = true;
-      requestFrame();
+      clearPointer();
     });
     warming = false;
     draw(current);
