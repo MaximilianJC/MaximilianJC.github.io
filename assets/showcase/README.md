@@ -1,6 +1,6 @@
 # Portfolio previews
 
-The home page uses one WebGL canvas. Each project has its own camera and scissor rectangle. The four transparent WebP posters were rendered from those scenes. They keep the links usable while the models load or if WebGL is unavailable. Everything is served from this repository.
+The home page shares one WebGL canvas between the greeting and the foreground project. During orbital navigation the browser moves the last rendered frame and the two other CAD previews using CSS transforms. When the motion settles, the canvas moves to the selected model. The four transparent WebP posters were rendered from those scenes. They keep the links usable while the models load or if WebGL is unavailable. Everything is served from this repository.
 
 ## Models
 

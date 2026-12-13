@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
-import { instagramCount, syncFollowers, validateCount } from "./update-followers.mjs";
+import { instagramCount, tiktokCount, syncFollowers, validateCount } from "./update-followers.mjs";
 
 const oldTime = "2026-10-30T02:25:10.601Z";
 const checkTime = "2026-11-03T03:50:44.473Z";
@@ -93,7 +93,7 @@ test("cached HTTP-200 counts are labelled checked, never freshly synced", async 
 });
 
 test("failed refreshes are visible while last available counts remain displayed", async () => {
-  const { elements } = await renderReach({ ok: true, json: async () => ({ instagram: 10894, checkedAt: checkTime, platforms: { instagram: { status: "error" } } }) });
+  const { elements } = await renderReach({ ok: true, json: async () => ({ instagram: 10894, youtube: 0, tiktok: 0, checkedAt: checkTime, platforms: { instagram: { status: "error" } } }) });
   assert.equal(elements["reach-total"].textContent, "10,894");
   assert.match(elements["reach-updated"].textContent, /Could not refresh: Instagram/);
 });
@@ -103,4 +103,33 @@ test("a failed JSON request shows unavailable instead of zero followers", async 
   assert.equal(elements["reach-total"].textContent, "—");
   assert.ok(rows.every(row => row.querySelector("[data-count]").textContent === "—"));
   assert.match(elements["reach-updated"].textContent, /temporarily unavailable/);
+});
+
+test("TikTok data belongs to the selected profile, ignoring unrelated embedded accounts", () => {
+  const profile = { user: { uniqueId: "mxjc.labs" }, stats: { followerCount: 7983 } };
+  function page() {
+    const data = { __DEFAULT_SCOPE__: { "webapp.user-detail": { userInfo: profile } } };
+    return '<script>{"followerCount":99}</script><script type="application/json" id="__UNIVERSAL_DATA_FOR_REHYDRATION__">' + JSON.stringify(data) + '</script>';
+  }
+  assert.equal(tiktokCount(page(), "mxjc.labs"), 7983);
+  assert.throws(() => tiktokCount(page(), "other"));
+  delete profile.stats;
+  assert.throws(() => tiktokCount(page(), "mxjc.labs"));
+  profile.statsV2 = { followerCount: "7984" };
+  assert.equal(tiktokCount(page(), "mxjc.labs"), 7984);
+  assert.throws(() => tiktokCount('<script>{"followerCount":99}</script>', "mxjc.labs"));
+});
+
+test("each bar is its platform's share of the same total", async () => {
+  const { rows } = await renderReach({ ok: true, json: async () => ({ instagram: 60, tiktok: 39, youtube: 1 }) });
+  assert.deepEqual(rows.map(row => row.querySelector(".ledger-bar i").style.transform),
+    ["scaleX(0.6)", "scaleX(0.39)", "scaleX(0.01)"]);
+});
+
+test("a missing count cannot silently become zero or a misleading total", async () => {
+  const { elements, rows } = await renderReach({ ok: true, json: async () => ({ instagram: 12000, tiktok: null, youtube: 160 }) });
+  assert.equal(elements["reach-total"].textContent, "—");
+  assert.equal(rows[1].querySelector("[data-count]").textContent, "—");
+  assert.equal(rows[2].querySelector("[data-count]").textContent, "160");
+  assert.match(elements["reach-updated"].textContent, /Could not refresh: tiktok/);
 });

@@ -5,7 +5,7 @@ import { chessPieces, createChessSet } from './chess-render.mjs?v=4';
 import { piecePose, floatOffset } from './chess-motion.mjs?v=motion-3';
 import { robotPose } from './robot-motion.mjs?v=motion-3';
 import { legPose } from './leg-motion.mjs';
-import { orbit } from './project-orbit.mjs?v=9';
+import { orbit } from './project-orbit.mjs?v=10';
 
 import { packed } from './cad.mjs?v=9';
 
@@ -303,8 +303,8 @@ function illuminate(view, environment) {
   });
 }
 
-// A single transparent canvas spans the grid. Scissor rectangles keep the
-// three cameras independent while sharing one WebGL context and frame loop.
+// Only the front model gets the WebGL canvas. During a transition the
+// compositor moves the rendered frame and the two matching CAD previews.
 function start() {
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'default' });
   const environment = studio(renderer);
@@ -331,6 +331,7 @@ function start() {
   let warming = false, inspection = 0;
 
   function schedule() {
+    if (orbit?.moving && host !== wave) return;
     if (!raf && visible && !lost && !document.hidden && !document.body.classList.contains('modal-open')) raf = requestAnimationFrame(render);
   }
   function resize() {
@@ -338,6 +339,9 @@ function start() {
     schedule();
   }
   function setHost() {
+    const next = playingIntro() ? wave : (orbit?.current ?? main);
+    if (host === next) return schedule();
+    host?.classList.remove('live');
     if (host === wave && wave) {
       const intro = entries.find(slot => slot.name === 'wave');
       intro.view?.scene.traverse(item => {
@@ -350,7 +354,7 @@ function start() {
       });
       intro.view = null;
     }
-    host = playingIntro() ? wave : main;
+    host = next;
     // A reparented canvas can still contain the last intro frame.
     canvas.hidden = true;
     warming = host === wave;
@@ -360,16 +364,7 @@ function start() {
     resize();
   }
   function measure() {
-    // The title and controls don't need a full-resolution WebGL buffer.
-    const hostRect = host.getBoundingClientRect();
-    let rect = hostRect;
-    if (orbit && host === main) {
-      rect = main.querySelector('.model').getBoundingClientRect();
-      canvas.style.left = rect.left - hostRect.left + 'px';
-      canvas.style.top = rect.top - hostRect.top + 'px';
-      canvas.style.width = rect.width + 'px';
-      canvas.style.height = rect.height + 'px';
-    }
+    const rect = host.getBoundingClientRect();
     const width = Math.round(rect.width);
     height = Math.round(rect.height);
     if (!width || !height) return;
@@ -412,12 +407,8 @@ function start() {
       if (!view || !box || !host.contains(element)) continue;
       const [x,y,w,h] = box;
       if (w<1 || h<1) continue;
-      const arc = card && orbit?.poses.get(card);
-      if (card && (!arc || arc.scale < .012)) continue;
-      const yaw = arc && !paused ? Math.sin(seconds * .36) * .08 : inspection;
-      // Do not redraw two shadow maps while a model is receding.
-      view.key.shadow.autoUpdate = !arc || arc.scale > .8 || !view.key.shadow.map;
-      view.fit(w/h, arc?.scale ?? 1, yaw);
+      const yaw = card && !paused ? Math.sin(seconds * .36) * .08 : inspection;
+      view.fit(w/h, 1, yaw);
       const pose = view.update(seconds);
       if (scrub && pose && (lastOutput<0 || paused || now-lastOutput>65)) {
         const progress = seconds/2.65 % 1;
@@ -426,7 +417,7 @@ function start() {
         output.value = 'Hip ' + pose.hip.toFixed(1) + '° / Knee ' + pose.knee.toFixed(1) + '°';
         lastOutput = now;
       }
-      renderer.setViewport(arc ? x+arc.x*w : x, arc ? y-arc.y*h : y,w,h);
+      renderer.setViewport(x,y,w,h);
       renderer.setScissor(x,y,w,h);
       renderer.render(view.scene, view.camera);
       running = true;
@@ -445,7 +436,12 @@ function start() {
     if (running && !paused) schedule();
   }
   setHost();
-  if (orbit) orbit.changed = schedule;
+  if (orbit) orbit.changed = () => {
+    if (host === wave) return; // Finish fading out the intro independently.
+    cancelAnimationFrame(raf);
+    raf = last = 0;
+    if (!orbit.moving) setHost();
+  };
   document.addEventListener('profilechange', () => {
     last = 0;
     if (document.body.classList.contains('modal-open')) { cancelAnimationFrame(raf); raf = 0; }
@@ -511,7 +507,7 @@ function start() {
   for (const slot of entries) {
     if (slot.name === 'wave' && !playingIntro()) continue;
     Promise.resolve().then(models[slot.name]).then(view => {
-      if (slot.name === 'wave' && host === main) return;
+      if (slot.name === 'wave' && host !== wave) return;
       illuminate(view, environment);
       slot.view = view;
       if (!slot.card && slot.name !== 'wave') {

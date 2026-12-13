@@ -31,19 +31,24 @@ async function getBeholdFeed(feedUrl) {
   return res.json();
 }
 
-// ponytail: TikTok embeds the profile's stats object straight in the page HTML
-// (no login wall, unlike Instagram). Fragile — if TikTok changes this markup,
-// the regex below needs updating. Falls back to the last known value on failure.
+// Read only the requested profile. The page can contain unrelated accounts.
+export function tiktokCount(html, handle) {
+  const block = html.match(/<script\b[^>]*\bid=["']__UNIVERSAL_DATA_FOR_REHYDRATION__["'][^>]*>([\s\S]*?)<\/script>/i);
+  if (!block) throw new Error("Missing TikTok profile data");
+  const info = JSON.parse(block[1])?.__DEFAULT_SCOPE__?.["webapp.user-detail"]?.userInfo;
+  if (info?.user?.uniqueId?.toLowerCase() !== handle.toLowerCase()) {
+    throw new Error("Unexpected TikTok account");
+  }
+  return validateCount(info.stats?.followerCount ?? info.statsV2?.followerCount);
+}
+
 async function getTiktokFollowers(handle) {
   const res = await fetch(`https://www.tiktok.com/@${handle}`, {
     headers: BROWSER_HEADERS,
     signal: AbortSignal.timeout(20000),
   });
   if (!res.ok) throw new Error(`TikTok request failed: ${res.status}`);
-  const html = await res.text();
-  const match = html.match(/"followerCount":(\d+)/);
-  if (!match) throw new Error("followerCount not found in TikTok page (likely blocked or markup changed)");
-  return Number(match[1]);
+  return tiktokCount(await res.text(), handle);
 }
 
 export function validateCount(value) {

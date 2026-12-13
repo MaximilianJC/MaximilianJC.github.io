@@ -126,6 +126,19 @@ if (profile && profileButton) {
   });
 }
 
+const breakdown = document.querySelector(".reach-total");
+if (breakdown) {
+  document.addEventListener("pointerdown", event => {
+    if (!breakdown.contains(event.target)) breakdown.open = false;
+  });
+  breakdown.addEventListener("focusout", () => {
+    if (!breakdown.matches(":focus-within")) breakdown.open = false;
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") breakdown.open = false;
+  });
+}
+
 // ---- Reach ledger ----
 const reachGrid = document.getElementById("reach-grid");
 if (reachGrid) {
@@ -139,27 +152,41 @@ if (reachGrid) {
       return r.json();
     })
     .then(data => {
-      const counts = ledgerRows.map(row => Number(data[row.dataset.platform]) || 0);
-      const total = counts.reduce((a, b) => a + b, 0);
-      totalEl.textContent = fmt(total);
+      const counts = ledgerRows.map(row => {
+        const n = data[row.dataset.platform];
+        return Number.isSafeInteger(n) && n >= 0 ? n : null;
+      });
+      const missing = counts.includes(null);
+      const total = counts.reduce((a, b) => a + (b ?? 0), 0);
+      totalEl.textContent = missing ? "—" : fmt(total);
+      const failed = [];
       ledgerRows.forEach((row, i) => {
-        row.querySelector("[data-count]").textContent = fmt(counts[i]);
+        const { platform, label } = row.dataset;
+        const n = counts[i];
+        const unavailable = n === null || data.platforms?.[platform]?.status === "error";
+        if (unavailable) failed.push(label);
+        row.classList[unavailable ? "add" : "remove"]("delayed");
+        row.querySelector("[data-count]").textContent = n === null ? "—" : fmt(n);
+        const share = total && !missing ? n / total : 0;
+        row.querySelector(".ledger-bar i").style.transform = "scaleX(" + share + ")";
       });
 
-      // A successful feed fetch can still return cached Instagram data, even
-      // when Behold's connection is revoked. This is a check time, not freshness.
-      const checkedAt = data.checkedAt || data.updatedAt;
-      const d = new Date(checkedAt);
-      const checked = checkedAt && !Number.isNaN(d.getTime())
-        ? ` · checked ${d.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}`
+      // The check time describes the snapshot, not the age of Behold's cache.
+      const d = new Date(data.checkedAt || data.updatedAt);
+      const valid = Number.isFinite(d.getTime());
+      const berlin = { timeZone: "Europe/Berlin" };
+      const checked = valid
+        ? " · checked " + d.toLocaleDateString("en-US", { ...berlin, year: "numeric", month: "short", day: "numeric" })
+          + " at " + d.toLocaleTimeString("en-GB", { ...berlin, hour: "2-digit", minute: "2-digit" }) + " Berlin time"
         : "";
-      const failed = ledgerRows.filter(row => data.platforms?.[row.dataset.platform]?.status === "error")
-        .map(row => row.dataset.label);
-      updatedEl.textContent = `Audience${checked} · Instagram may be delayed`;
-      if (failed.length) updatedEl.textContent += ` · Could not refresh: ${failed.join(", ")}`;
-
+      updatedEl.textContent = "Audience" + checked + " · Instagram may be delayed";
+      if (failed.length) updatedEl.textContent += " · Could not refresh: " + failed.join(", ");
+      if (failed.length || !valid || Date.now() - d.getTime() > 48 * 3600000) {
+        reachGrid.classList.add("delayed");
+      }
     })
     .catch(() => {
+      reachGrid.classList.add("delayed");
       totalEl.textContent = "—";
       ledgerRows.forEach(row => { row.querySelector("[data-count]").textContent = "—"; });
       updatedEl.textContent = "Follower counts are temporarily unavailable.";

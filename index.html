@@ -10,12 +10,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'self'; font-src 'self'; script-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <link rel="preload" href="assets/fonts/panchang-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/showcase/wave.webp?v=9" as="image" fetchpriority="high" media="(prefers-reduced-motion: no-preference)">
-<link rel="preload" href="script.js?v=9" as="script">
+<link rel="preload" href="script.js?v=10" as="script">
 <link rel="preload" href="assets/fonts/switzer-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="project-orbit.mjs?v=10" fetchpriority="high">
 <link rel="modulepreload" href="assets/vendor/three/three.module.min.js">
 <link rel="stylesheet" href="fonts.css">
-<link rel="stylesheet" href="style.css?v=9">
-<link rel="modulepreload" href="project-orbit.mjs?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body class="home">
 <div class="field" aria-hidden="true"></div>
@@ -38,6 +38,13 @@
   </nav>
 </header>
 <main id="projects" class="overview">
+  <nav class="selector" aria-label="Select a project" hidden>
+    <div class="project-tabs">
+      <button aria-label="LeRobot Chess">LeRobot Chess</button>
+      <button aria-label="Quadruped">Quadruped</button>
+      <button aria-label="Sim-to-Real">Sim-to-Real</button>
+    </div>
+  </nav>
   <section class="projects" aria-label="Robotics projects" id="project-stage">
     <a class="project" href="chess.html" aria-label="Open LeRobot Chess">
       <div class="project-copy">
@@ -69,16 +76,37 @@
         <img src="assets/showcase/question.webp?v=9" alt="">
       </div>
     </a>
-  </section>
-  <nav class="selector" aria-label="Select a project" hidden>
-    <button aria-label="Previous project" class="previous"><svg aria-hidden="true" class="icon left" viewBox="0 0 24 24"><path d="M22 12H3m7-7-7 7 7 7"/></svg></button>
-    <div class="project-tabs">
-      <button aria-label="LeRobot Chess"><span><b>01</b>LeRobot Chess</span></button>
-      <button aria-label="Quadruped"><span><b>02</b>Quadruped</span></button>
-      <button aria-label="Sim-to-Real"><span><b>03</b>Sim-to-Real</span></button>
+    <div class="orbit-controls" hidden>
+      <button aria-label="Previous project" class="previous"><svg aria-hidden="true" class="icon left" viewBox="0 0 24 24"><path d="M22 12H3m7-7-7 7 7 7"/></svg></button>
+      <button aria-label="Next project" class="next"><svg aria-hidden="true" class="icon right" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></button>
     </div>
-    <button aria-label="Next project" class="next"><svg aria-hidden="true" class="icon right" viewBox="0 0 24 24"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></button>
-  </nav>
+  </section>
+  <section class="audience" aria-label="Audience" id="reach-grid">
+    <details class="reach-total">
+      <summary><strong id="reach-total">—</strong> <span id="reach-label">Combined followers</span> <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v2"/></svg></summary>
+      <p id="reach-updated">Checking counts…</p>
+    </details>
+    <div class="ledger" id="platforms">
+      <a class="ledger-row" data-platform="instagram" data-label="Instagram" href="https://www.instagram.com/mxjclabs/" target="_blank" rel="noopener">
+        <span class="ledger-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.3" cy="6.7" r="1.05" fill="currentColor" stroke="none"/></svg></span>
+        <span class="ledger-name">Instagram</span>
+        <span class="ledger-count" data-count>—</span>
+        <span class="ledger-bar" aria-hidden="true"><i></i></span>
+      </a>
+      <a class="ledger-row" data-platform="tiktok" data-label="TikTok" href="https://www.tiktok.com/@mxjc.labs" target="_blank" rel="noopener">
+        <span class="ledger-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.8 3.5v10.2a3.9 3.9 0 1 1-3.9-3.9c.34 0 .67.04.98.12"/><path d="M13.8 3.5c.35 2.4 2.1 4.1 4.5 4.4"/></svg></span>
+        <span class="ledger-name">TikTok</span>
+        <span class="ledger-count" data-count>—</span>
+        <span class="ledger-bar" aria-hidden="true"><i></i></span>
+      </a>
+      <a class="ledger-row" data-platform="youtube" data-label="YouTube" href="https://www.youtube.com/@mxjclabs" target="_blank" rel="noopener">
+        <span class="ledger-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4.5"/><path d="M10 9.2 15.6 12 10 14.8Z" fill="currentColor" stroke="none"/></svg></span>
+        <span class="ledger-name">YouTube</span>
+        <span class="ledger-count" data-count>—</span>
+        <span class="ledger-bar" aria-hidden="true"><i></i></span>
+      </a>
+    </div>
+  </section>
 </main>
 <dialog id="profile" aria-labelledby="profile-name">
   <div class="bio">
@@ -86,27 +114,6 @@
     <h2 id="profile-name">Maximilian Jakob Clari<i>.</i></h2>
     <p>Robotics engineer · <span id="age-stat">26</span> years old</p>
     <p>Master’s student in Computer and Mechanical Engineering at HTW Berlin.</p>
-    <section class="audience" aria-label="Audience" id="reach-grid">
-      <div class="reach-total"><strong id="reach-total">—</strong> <span id="reach-label">combined followers</span></div>
-      <div class="ledger" id="platforms">
-        <a class="ledger-row" data-platform="instagram" data-label="Instagram" href="https://www.instagram.com/mxjclabs/" target="_blank" rel="noopener">
-          <span class="ledger-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.3" cy="6.7" r="1.05" fill="currentColor" stroke="none"/></svg></span>
-          <span class="ledger-name">Instagram</span>
-          <span class="ledger-count" data-count>—</span>
-        </a>
-        <a class="ledger-row" data-platform="tiktok" data-label="TikTok" href="https://www.tiktok.com/@mxjc.labs" target="_blank" rel="noopener">
-          <span class="ledger-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.8 3.5v10.2a3.9 3.9 0 1 1-3.9-3.9c.34 0 .67.04.98.12"/><path d="M13.8 3.5c.35 2.4 2.1 4.1 4.5 4.4"/></svg></span>
-          <span class="ledger-name">TikTok</span>
-          <span class="ledger-count" data-count>—</span>
-        </a>
-        <a class="ledger-row" data-platform="youtube" data-label="YouTube" href="https://www.youtube.com/@mxjclabs" target="_blank" rel="noopener">
-          <span class="ledger-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4.5"/><path d="M10 9.2 15.6 12 10 14.8Z" fill="currentColor" stroke="none"/></svg></span>
-          <span class="ledger-name">YouTube</span>
-          <span class="ledger-count" data-count>—</span>
-        </a>
-      </div>
-      <p id="reach-updated"></p>
-    </section>
     <footer>
       <a href="mailto:maximilianjakobclari@gmail.com">Contact <svg aria-hidden="true" class="icon up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
       <a href="https://www.linkedin.com/in/maximilian-jakob-clari-4214042a8" target="_blank" rel="noopener">LinkedIn <svg aria-hidden="true" class="icon up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
@@ -115,8 +122,8 @@
   </div>
 </dialog>
 <noscript><footer class="fallback"><a href="https://www.linkedin.com/in/maximilian-jakob-clari-4214042a8">LinkedIn</a><a href="privacy.html">Privacy</a></footer></noscript>
-<script src="script.js?v=9"></script>
-<script type="module" src="project-orbit.mjs?v=9"></script>
-<script type="module" src="showcase.js?v=9"></script>
+<script src="script.js?v=10"></script>
+<script type="module" src="project-orbit.mjs?v=10"></script>
+<script type="module" src="showcase.js?v=10"></script>
 </body>
 </html>
