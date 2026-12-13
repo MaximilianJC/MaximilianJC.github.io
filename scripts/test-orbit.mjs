@@ -67,3 +67,23 @@ test('a trackpad burst steps once despite inertia, then accepts a fresh gesture'
   assert.equal(wheelStep(burst, 80, 450), 1);
   assert.equal(wheelStep(burst, -80, 520), -1);
 });
+
+test('three wheel ticks in one direction complete a full turn at desktop input rates', () => {
+  for (const [delta, threshold] of [[100,26],[-120,26],[16,16],[-16,16]]) {
+    for (const gap of [65,90,110,150,180,340]) {
+      const burst = {};
+      const steps = [0, gap, gap * 2].map(t => wheelStep(burst, delta, t, threshold, true));
+      assert.deepEqual(steps, Array(3).fill(Math.sign(delta)));
+    }
+  }
+});
+
+test('filter inertia without locking out sustained wheel movement or the next swipe', () => {
+  const burst = {};
+  const inertia = [110,95,84,67,48,31,20,7,3,1];
+  assert.equal(inertia.reduce((n, d, i) => n + wheelStep(burst, d, i*28, 26, d >= 26), 0), 1);
+  assert.equal(wheelStep(burst, 44, 335), 1);
+  const wheel = {};
+  const turns = Array.from({length: 32}, (_, i) => wheelStep(wheel, 100, i*20, 26, true));
+  assert.equal(turns.reduce((a,b) => a+b), 3);
+});

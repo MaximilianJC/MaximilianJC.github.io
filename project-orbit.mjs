@@ -27,15 +27,27 @@ export function wheelPixels(e, width, canScroll) {
   return (e.shiftKey || !canScroll) ? e.deltaY * unit : 0;
 }
 
-// One step per continuous burst. Ignore the decaying tail of a trackpad fling.
-export function wheelStep(burst, dx, now, threshold = 26) {
-  const fresh = now - burst.time > 155 || burst.time === undefined ||
-    (Math.sign(dx) !== Math.sign(burst.sum) && Math.abs(dx) >= 5);
-  if (fresh) {
+// WheelEvent has no device identifier. A mouse emits distinct, often
+// equal-sized ticks. Trackpad momentum decays across many small events.
+export function wheelStep(burst, dx, now, threshold = 26, tick = false) {
+  const gap = now - burst.time;
+  const magnitude = Math.abs(dx);
+  const reverse = Math.sign(dx) !== Math.sign(burst.sum) && magnitude >= 5;
+  const repeatedTick = tick && burst.tick && magnitude >= threshold &&
+    ((gap >= 48 && magnitude >= burst.last * .95) ||
+     (now - burst.started >= 220 && magnitude >= burst.peak * .95));
+  // A second swipe can begin before the first swipe's inertia has ended.
+  const renewed = gap >= 65 && magnitude >= Math.max(8, burst.last * 1.8);
+  if (burst.time === undefined || gap > 155 || reverse || (burst.taken && (repeatedTick || renewed))) {
     burst.sum = 0;
     burst.taken = false;
+    burst.started = now;
+    burst.peak = 0;
   }
+  burst.tick = tick;
   burst.time = now;
+  burst.last = magnitude;
+  burst.peak = Math.max(burst.peak, magnitude);
   if (burst.taken) return 0;
   burst.sum += dx;
   if (Math.abs(burst.sum) < threshold) return 0;
@@ -151,15 +163,22 @@ function createOrbit(stage) {
     burst.taken = true;
     select(nearest(i, position));
   }
+  // Continue in the requested direction even when a previous transition
+  // is still in flight, including the seam between the last and first card.
+  function advance(direction) {
+    if (drag) return;
+    burst.taken = true;
+    select(target + direction);
+  }
   buttons.forEach((button, i) => button.addEventListener('click', () => choose(i)));
-  arrows.querySelector('.previous').addEventListener('click', () => choose(index-1));
-  arrows.querySelector('.next').addEventListener('click', () => choose(index+1));
+  arrows.querySelector('.previous').addEventListener('click', () => advance(-1));
+  arrows.querySelector('.next').addEventListener('click', () => advance(1));
   const main = stage.parentElement;
   main.addEventListener('keydown', e => {
     if (!['ArrowLeft', 'ArrowRight'].includes(e.key) || e.altKey || e.metaKey || e.ctrlKey ||
         !(stage.contains(e.target) || controls.contains(e.target))) return;
     e.preventDefault();
-    choose(index + (e.key === 'ArrowRight' ? 1 : -1));
+    advance(e.key === 'ArrowRight' ? 1 : -1);
     if (buttons.includes(e.target)) buttons[index].focus({ preventScroll: true });
   });
   main.addEventListener('focusin', e => {
@@ -194,8 +213,10 @@ function createOrbit(stage) {
     // tracks the fingers until release or the point of commitment.
     const continuous = e.deltaMode === 0 && Math.abs(e.deltaX) > Math.abs(e.deltaY) && !motion.matches;
     const travel = Math.min(420, models[index].clientWidth * .65);
-    const step = wheelStep(burst, dx, e.timeStamp, continuous ? travel * .35 : 26);
-    if (step) return choose(index + step);
+    const tick = e.deltaMode !== 0 || (e.deltaX === 0 && Math.abs(e.deltaY) >= 26);
+    const threshold = continuous ? travel * .35 : e.deltaMode === 1 ? 16 : 26;
+    const step = wheelStep(burst, dx, e.timeStamp, threshold, tick);
+    if (step) return advance(step);
     if (!continuous || burst.taken || Math.abs(burst.sum) < 3) return;
     clearTimeout(wheelRelease);
     clearTimeout(timer);

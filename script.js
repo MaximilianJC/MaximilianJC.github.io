@@ -175,11 +175,13 @@ if (reachGrid) {
       const d = new Date(data.checkedAt || data.updatedAt);
       const valid = Number.isFinite(d.getTime());
       const berlin = { timeZone: "Europe/Berlin" };
-      const checked = valid
-        ? " · checked " + d.toLocaleDateString("en-US", { ...berlin, year: "numeric", month: "short", day: "numeric" })
-          + " at " + d.toLocaleTimeString("en-GB", { ...berlin, hour: "2-digit", minute: "2-digit" }) + " Berlin time"
-        : "";
-      updatedEl.textContent = "Audience" + checked + " · Instagram may be delayed";
+      const stamp = date => " · checked " + date.toLocaleDateString("en-US", { ...berlin, year: "numeric", month: "short", day: "numeric" })
+        + " at " + date.toLocaleTimeString("en-GB", { ...berlin, hour: "2-digit", minute: "2-digit" }) + " Berlin time";
+      const instagramCheck = new Date(data.platforms?.instagram?.checkedAt);
+      updatedEl.textContent = instagramCheck > d
+        ? "Instagram" + stamp(instagramCheck) + " · TikTok and YouTube" + stamp(d)
+        : "Audience" + (valid ? stamp(d) : "");
+      updatedEl.textContent += " · Instagram may be delayed";
       if (failed.length) updatedEl.textContent += " · Could not refresh: " + failed.join(", ");
       if (failed.length || !valid || Date.now() - d.getTime() > 48 * 3600000) {
         reachGrid.classList.add("delayed");

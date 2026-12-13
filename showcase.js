@@ -5,7 +5,7 @@ import { chessPieces, createChessSet } from './chess-render.mjs?v=4';
 import { piecePose, floatOffset } from './chess-motion.mjs?v=motion-3';
 import { robotPose } from './robot-motion.mjs?v=motion-3';
 import { legPose } from './leg-motion.mjs';
-import { orbit } from './project-orbit.mjs?v=10';
+import { orbit } from './project-orbit.mjs?v=11';
 
 import { packed } from './cad.mjs?v=9';
 

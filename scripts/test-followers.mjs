@@ -149,6 +149,9 @@ test("Behold-only checks keep unrelated counts and the daily snapshot timestamp 
   assert.equal(fresh.tiktok, old.tiktok);
   assert.equal(fresh.youtube, old.youtube);
   assert.deepEqual(fresh.platforms.youtube, old.platforms.youtube);
+  const { elements } = await renderReach({ ok: true, json: async () => fresh });
+  assert.match(elements["reach-updated"].textContent, /Instagram · checked Nov 3, 2026.*TikTok and YouTube · checked Oct 30, 2026/);
+  assert.equal(elements["reach-total"].textContent, "20,153");
   const failed = await refresh(null);
   assert.equal(failed.instagram, old.instagram);
   assert.equal(failed.platforms.instagram.status, "error");
