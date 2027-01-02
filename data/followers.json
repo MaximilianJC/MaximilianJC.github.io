@@ -1,6 +1,6 @@
 {
   "youtube": 160,
-  "instagram": 13080,
+  "instagram": 13151,
   "tiktok": 8009,
   "platforms": {
     "youtube": {
@@ -14,9 +14,9 @@
       "lastSuccessAt": "2027-01-02T03:05:39.517Z"
     },
     "instagram": {
-      "checkedAt": "2027-01-02T03:05:39.517Z",
+      "checkedAt": "2027-01-02T11:30:39.951Z",
       "status": "ok",
-      "lastSuccessAt": "2027-01-02T03:05:39.517Z"
+      "lastSuccessAt": "2027-01-02T11:30:39.951Z"
     }
   },
   "checkedAt": "2027-01-02T03:05:39.517Z"
